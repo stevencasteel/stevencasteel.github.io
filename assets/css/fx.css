@@ -12,7 +12,8 @@
    07  Reduced motion
 
    Hooks written by JS: boot.js sets --boot-* / --beam-* custom properties and
-   [data-phase] on .boot, .is-on/.is-done on log lines, html.is-booting/.is-revealing.
+   [data-phase] on .boot, .is-on/.is-done on log lines, .is-on/.is-busy on slot
+   pips, --segs on the meter, html.is-booting/.is-revealing.
    library.js sets .stage.is-switching (≈450 ms) and --accent / --accent-rgb on :root.
    ========================================================================== */
 
@@ -38,6 +39,7 @@
   inset: 0;
   z-index: var(--z-boot);
   display: none;
+  grid-template-columns: minmax(0, 1fr); /* the panel can never be wider than the screen */
   place-items: center;
   padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   overflow: hidden;
@@ -268,6 +270,8 @@
   font-size: 14px;
 }
 
+/* Every row is laid out from the first frame: rows that have not run yet show their
+   label as a dim "queued" ghost, so the panel never reflows and has no dead band. */
 .boot__line {
   display: flex;
   align-items: baseline;
@@ -276,12 +280,14 @@
   min-height: 1.5em;
   white-space: nowrap;
   color: #b8e2c5;
-  visibility: hidden;
 }
 
-.boot__line.is-on { visibility: visible; }
-
 .boot__key { flex: none; }
+
+.boot__ghost {
+  color: rgb(var(--phos) / 0.3);
+  text-shadow: none;
+}
 
 /* dotted leaders draw left -> right (--lead 0..1 per line) */
 .boot__dots {
@@ -309,24 +315,30 @@
 
 .boot__line.is-done .boot__val {
   visibility: visible;
-  animation: fx-stamp 300ms var(--ease-out) both;
+  animation: fx-stamp 220ms var(--ease-out) both;
 }
 
+/* READY waits as a ghost until the real milestones are in, then stamps whole */
 .boot__line--ready {
   margin-top: 8px;
   font-weight: 800;
   letter-spacing: 0.12em;
-  color: #f4fff7;
-  text-shadow: 0 0 12px rgb(var(--phos) / 0.85), 0 0 2px rgb(var(--phos));
 }
 
-.boot__line--ready.is-done { animation: fx-ready 420ms var(--ease-out) both; }
+.boot__line--ready.is-done {
+  color: #f4fff7;
+  text-shadow: 0 0 12px rgb(var(--phos) / 0.85), 0 0 2px rgb(var(--phos));
+  animation: fx-ready 320ms var(--ease-out) both;
+}
 
+/* A terminal block cursor: it occupies the next character cell (zero net advance, so
+   the ghost text after it never shifts) and drops to the next row once a row resolves,
+   so it always stays inside the text column. */
 .boot__cursor {
   display: inline-block;
-  width: 0.62em;
+  width: 1ch;
   height: 1.14em;
-  margin-left: 2px;
+  margin-right: -1ch;
   vertical-align: -0.2em;
   background: var(--phos-ink);
   box-shadow: 0 0 10px rgb(var(--phos) / 0.95);
@@ -334,16 +346,8 @@
 
 .boot__cursor.is-off { opacity: 0; }
 
-/* parked after a right-aligned value: overhang into the padding, don't shove the text */
-.boot__val { position: relative; }
-.boot__val .boot__cursor {
-  position: absolute;
-  left: 100%;
-  bottom: 0.12em;
-  margin-left: 5px;
-}
-
-/* nine cartridge slots light in each title's accent while the library mounts */
+/* One progress value drives the meter, LOAD %, the slot pips and the count: pip k lights
+   (in its title's accent) when the meter passes k/9; the bay mounting next is outlined. */
 .boot__slots {
   display: flex;
   align-items: center;
@@ -370,6 +374,8 @@
   transition: background-color 90ms linear, box-shadow 180ms var(--ease-out);
 }
 
+.boot__slot.is-busy { box-shadow: inset 0 0 0 1px var(--c, var(--signal-green)); }
+
 .boot__slot.is-on {
   background: var(--c, var(--signal-green));
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35), 0 0 9px var(--c, var(--signal-green));
@@ -387,21 +393,30 @@
 .boot__slots-count,
 .boot__pct { white-space: nowrap; }
 
+/* The meter is drawn as one bay per slot (--segs, written by boot.js) with a 3px gutter,
+   so "06/09" reads as six full bays and the seventh filling. Tiles are (100% + gutter)/n
+   wide so the last gutter falls outside and a full meter ends flush right. */
 .boot__meter {
+  --segs: 9;
+  --gut: 3px;
   position: relative;
   height: 14px;
   margin-top: 10px;
   padding: 2px;
   border: 1px solid rgb(var(--phos) / 0.42);
   border-radius: 3px;
-  background: rgb(0 0 0 / 0.6);
+  background:
+    linear-gradient(90deg, rgb(var(--phos) / 0.09) calc(100% - var(--gut)), rgb(0 0 0 / 0) 0) 0 0 / calc((100% + var(--gut)) / var(--segs)) 100% repeat-x content-box,
+    rgb(0 0 0 / 0.6);
   box-shadow: inset 0 0 12px rgb(0 0 0 / 0.85), 0 0 18px -6px rgb(var(--phos) / 0.5);
 }
 
 .boot__meter-fill {
   display: block;
   height: 100%;
-  background: repeating-linear-gradient(90deg, #39e07a 0 7px, rgb(0 0 0 / 0) 7px 9px);
+  background:
+    repeating-linear-gradient(180deg, rgb(255 255 255 / 0.16) 0 1px, rgb(0 0 0 / 0) 1px 3px),
+    linear-gradient(90deg, #39e07a calc(100% - var(--gut)), rgb(0 0 0 / 0) 0) 0 0 / calc((100% + var(--gut)) / var(--segs)) 100% repeat-x;
   clip-path: inset(0 calc((1 - var(--boot-progress)) * 100%) 0 0);
 }
 
@@ -453,8 +468,9 @@
 /* --------------------------------------------------------------------------
    02  Page underneath the boot, and the reveal stagger
    The stage copy waits in its pre-reveal pose while the tube is up (never the
-   hero image, never the h1), then html.is-revealing (≈0.8 s) cascades it in:
-   kicker, title, pitch, meta, actions, then the shelf tiles left -> right.
+   hero image, never the h1), then html.is-revealing (0.66 s, sized to the 1.2 s
+   boot) cascades it in: kicker, title, pitch, meta, actions, then the shelf
+   tiles left -> right; the last tile settles at ≈0.6 s.
    If boot.js never runs, the inline watchdog drops .is-booting and all of this
    is inert.
    -------------------------------------------------------------------------- */
@@ -465,14 +481,14 @@
 
 .is-booting .stage__title { clip-path: inset(0 0 100% 0); }
 
-.is-revealing .topbar { animation: fx-drop 520ms var(--ease-out) both; }
-.is-revealing .stage__kicker { animation: fx-rise 440ms var(--ease-out) 0ms both; }
-.is-revealing .stage__title { animation: fx-raster 520ms var(--ease-out) 40ms both; }
-.is-revealing .stage__pitch { animation: fx-rise 440ms var(--ease-out) 110ms both; }
-.is-revealing .stage__meta { animation: fx-rise 440ms var(--ease-out) 160ms both; }
-.is-revealing .stage__actions { animation: fx-rise 440ms var(--ease-out) 210ms both; }
-.is-revealing .shelf__head { animation: fx-rise 420ms var(--ease-out) 130ms both; }
-.is-revealing .shelf__item { animation: fx-slot 340ms var(--ease-out) calc(150ms + var(--fx-i, 8) * 34ms) both; }
+.is-revealing .topbar { animation: fx-drop 420ms var(--ease-out) both; }
+.is-revealing .stage__kicker { animation: fx-rise 360ms var(--ease-out) 0ms both; }
+.is-revealing .stage__title { animation: fx-raster 420ms var(--ease-out) 30ms both; }
+.is-revealing .stage__pitch { animation: fx-rise 360ms var(--ease-out) 80ms both; }
+.is-revealing .stage__meta { animation: fx-rise 360ms var(--ease-out) 120ms both; }
+.is-revealing .stage__actions { animation: fx-rise 360ms var(--ease-out) 160ms both; }
+.is-revealing .shelf__head { animation: fx-rise 340ms var(--ease-out) 100ms both; }
+.is-revealing .shelf__item { animation: fx-slot 300ms var(--ease-out) calc(110ms + var(--fx-i, 8) * 24ms) both; }
 
 .shelf__item:nth-child(1) { --fx-i: 0; }
 .shelf__item:nth-child(2) { --fx-i: 1; }
@@ -637,6 +653,18 @@
   .boot__slot { width: 12px; }
   .boot__slots { gap: 8px; }
   .boot__slots-label { display: none; }
+}
+
+/* 320-360 px phones: every row (label, leader, longest value) still fits one line */
+@media (max-width: 360px) {
+  .boot { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  .boot__panel { padding-left: 14px; padding-right: 14px; }
+  .boot__hdr { gap: 8px; letter-spacing: 0.1em; }
+  .boot__brand { font-size: 40px; }
+  .boot__val { letter-spacing: 0.02em; }
+  .boot__dots { min-width: 2ch; }
+  .boot__slot { width: 10px; }
+  .boot__slots-row { gap: 3px; }
 }
 
 @media (max-height: 560px) {
