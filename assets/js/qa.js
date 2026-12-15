@@ -19,6 +19,8 @@ export function installQA({ clock, boot, library, field, sfx }) {
     for (const a of document.getAnimations()) {
       try {
         if (a.playState === 'finished') continue;
+        // scroll-/view-driven animations follow scroll position, not time: leave them live
+        if (a.timeline && a.timeline !== document.timeline) continue;
         a.pause();
         const end = a.effect?.getComputedTiming?.().endTime;
         const t = (Number(a.currentTime) || 0) + ms;

@@ -28,8 +28,8 @@
   --micro: 11px;                 /* micro-label size; bumps to 12px on mobile */
   --void-rgb: 7 8 11;
   --tile-w: clamp(210px, 17.5vw, 290px);
-  --tile-radius: 12px;
-  --btn-radius: 10px;
+  --tile-radius: 12px;          /* surfaces: tiles, cards, index cards */
+  --btn-radius: 10px;           /* controls: buttons, list buttons */
   --hair: 1px solid var(--line);
   --hair-strong: 1px solid var(--line-strong);
   --dur-spring: 280ms;
@@ -249,6 +249,36 @@ kbd {
   color: var(--accent);
 }
 
+/* Token lists ("Keyboard · Gamepad · Touch"). Every token is an unbreakable
+   unit that carries its own leading separator. The list's container is pulled
+   left by one separator width and clipped there, so whichever token starts a
+   line has its dot hidden: lists wrap only between tokens and a separator is
+   never orphaned at the start or end of a line. */
+.tok {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.tok::before {
+  content: "·";
+  content: "·" / "";
+  display: inline-block;
+  width: var(--tok-sep, 1.1em);
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-3);
+}
+
+.tok + .tok::before {
+  content: "·";
+  content: "·" / ", ";
+}
+
+:where(dd, td):has(> .tok) {
+  margin-inline-start: calc(-1 * var(--tok-sep, 1.1em));
+  clip-path: inset(-1em -3em -1em var(--tok-sep, 1.1em));
+}
+
 /* ---- Buttons ---- */
 .btn {
   --btn-h: 44px;
@@ -355,10 +385,9 @@ kbd {
 .btn--ghost:active { transform: translateY(1px); }
 
 .btn--sm {
-  --btn-h: 36px;
+  --btn-h: 44px;
   padding: 0 14px;
   font-size: 12px;
-  border-radius: 8px;
 }
 
 .btn--play-sm {
@@ -431,8 +460,18 @@ main,
   padding: 0 var(--gutter);
   padding-left: max(var(--gutter), env(safe-area-inset-left));
   padding-right: max(var(--gutter), env(safe-area-inset-right));
-  background: linear-gradient(180deg, rgb(var(--void-rgb) / 0.82), rgb(var(--void-rgb) / 0.62));
   border-bottom: 1px solid rgb(255 255 255 / 0.07);
+}
+
+/* The glass lives on a pseudo-element: a backdrop-filter on .topbar itself would
+   make it the containing block for the fixed mobile dock (nav.topnav). */
+.topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(var(--void-rgb) / 0.82), rgb(var(--void-rgb) / 0.62));
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
 }
@@ -551,8 +590,8 @@ main,
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  height: 38px;
-  padding: 0 14px;
+  height: 44px;
+  padding: 0 16px;
   border: 1px solid rgb(255 255 255 / 0.05);
   border-radius: var(--radius-pill);
   background: var(--surface-0);
@@ -579,8 +618,8 @@ main,
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  height: 38px;
-  padding: 0 14px;
+  height: 44px;
+  padding: 0 16px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-pill);
   background: linear-gradient(180deg, var(--surface-3), var(--surface-2));
@@ -627,8 +666,8 @@ main,
 .sfx-toggle[aria-pressed="true"] .sfx-toggle__state { color: var(--accent); }
 
 .btn--portfolio {
-  --btn-h: 38px;
-  padding: 0 14px;
+  --btn-h: 44px;
+  padding: 0 16px;
   font-size: 12px;
   border-radius: var(--radius-pill);
 }
@@ -641,6 +680,9 @@ main,
 .stage {
   --stage-pad-top: 16px;
   --content-pb: clamp(8px, 2.4vh, 28px);
+  --title-fs: min(var(--step-5), 12.4vh);
+  --kicker-mb: clamp(8px, 1.4vh, 14px);
+  --title-mb: clamp(12px, 2vh, 20px);
   --content-pl: max(var(--gutter), env(safe-area-inset-left));
   --play-h: 52px;
   position: relative;
@@ -667,15 +709,18 @@ main,
 }
 
 /* The art fades to transparent on the left (behind the copy) and at the
-   bottom (behind the shelf) with a mask instead of an opaque scrim. */
+   bottom (behind the shelf) with a mask instead of an opaque scrim, so the
+   signal field (and its selection ripples) stays visible there. The left
+   ~36% is fully clear: the copy always sits on calm void, whatever the art. */
 .stage__art {
   --fade-x: linear-gradient(90deg,
-    rgb(0 0 0 / 0.04) 0%,
-    rgb(0 0 0 / 0.06) 24%,
-    rgb(0 0 0 / 0.12) 37%,
-    rgb(0 0 0 / 0.3) 50%,
-    rgb(0 0 0 / 0.6) 62%,
-    rgb(0 0 0 / 0.88) 74%,
+    rgb(0 0 0 / 0) 0%,
+    rgb(0 0 0 / 0) 34%,
+    rgb(0 0 0 / 0.07) 41%,
+    rgb(0 0 0 / 0.24) 50%,
+    rgb(0 0 0 / 0.52) 59%,
+    rgb(0 0 0 / 0.8) 68%,
+    rgb(0 0 0 / 0.95) 77%,
     #000 86%);
   --fade-y: linear-gradient(0deg,
     rgb(0 0 0 / 0) 0%,
@@ -733,17 +778,37 @@ main,
 }
 
 .stage__content {
+  /* Fills the art row. The intro is pinned to the top; kicker + title +
+     pitch + meta + actions are anchored to the floor, so the kicker always
+     hugs the title (one line or two). An invisible reserve (::before) spans
+     spring + kicker + title rows and is sized for a two-line title, so the
+     block's height never changes with the selection: the shelf never moves. */
   position: relative;
   z-index: var(--z-content);
-  align-self: end;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto auto auto;
+  justify-items: start;
   width: 100%;
   max-width: calc(820px + var(--gutter));
   padding: var(--stage-pad-top) 0 var(--content-pb) var(--gutter);
   padding-left: var(--content-pl);
 }
+
+.stage__content::before {
+  content: "";
+  grid-area: 2 / 1 / 5 / 2;
+  min-height: calc(24px + var(--kicker-mb) + 2 * 0.86 * var(--title-fs) + var(--title-mb));
+  pointer-events: none;
+}
+
+.stage__intro { grid-area: 1 / 1; }
+.stage__kicker { grid-area: 3 / 1; }
+.stage__title { grid-area: 4 / 1; }
+.stage__pitch { grid-area: 5 / 1; }
+.stage__meta { grid-area: 6 / 1; }
+.stage__actions { grid-area: 7 / 1; }
 
 .stage__content > :where(:not(.stage__actions)) {
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 0 18px rgb(var(--void-rgb) / 0.85);
@@ -783,7 +848,7 @@ main,
   align-items: center;
   min-height: 24px;
   gap: 8px 12px;
-  margin-bottom: clamp(8px, 1.4vh, 14px);
+  margin-bottom: var(--kicker-mb);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: var(--tracking-label);
@@ -819,17 +884,16 @@ main,
 .stage__note[hidden] { display: none; }
 
 .stage__title {
-  /* Stable box: always two lines tall, so switching titles never moves
-     anything around it (no layout shift). Text sits on the box's floor. */
+  /* One or two lines; the copy is floor-anchored (see .stage__content), so
+     a longer title grows upward into the art and nothing below it moves. */
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: calc(2 * 0.86em);
   max-width: 720px;
-  margin-bottom: clamp(12px, 2vh, 20px);
+  margin-bottom: var(--title-mb);
   margin-left: -0.04em;
   font-family: var(--font-display);
-  font-size: min(var(--step-5), 12.4vh);
+  font-size: var(--title-fs);
   font-weight: 850;
   line-height: 0.86;
   letter-spacing: 0.005em;
@@ -855,6 +919,7 @@ main,
   /* Fixed spec-label columns (sized in ch of the 14px value face) so the
      labels never jump horizontally when the selection changes. */
   --meta-fs: 14px;
+  --tok-sep: 16px;
   display: grid;
   grid-template-columns: calc(22ch + 38px) calc(26ch + 38px) calc(29ch + 38px) calc(8ch + 38px);
   justify-content: start;
@@ -1226,14 +1291,19 @@ main,
    07  Sections
    -------------------------------------------------------------------------- */
 .section {
+  --section-pt: clamp(64px, 7vw, 104px);
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: clamp(72px, 9vw, 128px) var(--gutter) 0;
+  padding: var(--section-pt) var(--gutter) 0;
   padding-left: max(var(--gutter), env(safe-area-inset-left));
   padding-right: max(var(--gutter), env(safe-area-inset-right));
+  /* anchor jumps land the section head a deliberate 32px under the topbar
+     (html scroll-padding adds topbar + 16px) instead of leaving the whole
+     top padding as an empty band */
+  scroll-margin-top: calc(16px - var(--section-pt));
 }
 
-.section:last-child { padding-bottom: clamp(72px, 9vw, 128px); }
+.section:last-child { padding-bottom: var(--section-pt); }
 
 .section__head {
   position: relative;
@@ -1354,7 +1424,11 @@ main,
 .index-table tbody .index-table__num { font-weight: 700; padding-left: 18px; }
 
 .index-table__title {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin-block: -9px;       /* 26px of type in a 44px hit box; layout unchanged */
   font-family: var(--font-display);
   font-size: 26px;
   font-weight: 800;
@@ -1380,6 +1454,14 @@ main,
 }
 
 .index-table tbody td:not(.index-table__num):not(.index-table__links) { min-width: 9ch; }
+
+/* token cells: the separator column sits in the cell's left padding and is
+   clipped, so the text still lines up with the 16px column headers */
+.index-table { --tok-sep: 15px; }
+.index-table tbody td:has(> .tok) {
+  padding-left: calc(16px - var(--tok-sep));
+  clip-path: inset(-1em -3em -1em 16px);
+}
 
 .index-table time { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
@@ -1431,7 +1513,7 @@ main,
   flex-direction: column;
   min-width: 0;
   border: 1px solid var(--line);
-  border-radius: var(--radius-3);
+  border-radius: var(--tile-radius);
   overflow: hidden;
   background: linear-gradient(180deg, var(--surface-1), var(--surface-0));
   box-shadow: var(--shadow-raised);
@@ -1580,6 +1662,7 @@ main,
 }
 
 .about__bio a {
+  padding-block: 12px;      /* inline padding: a 44px hit area that never moves the line box */
   color: var(--text-1);
   text-decoration: underline;
   text-decoration-color: rgb(var(--accent-rgb) / 0.7);
@@ -1589,6 +1672,7 @@ main,
 }
 
 .about__bio a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+.about__bio a:focus-visible { outline-offset: -9px; }
 
 .about__links .label { margin-bottom: 14px; }
 
@@ -1692,9 +1776,9 @@ main,
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
+  min-height: 44px;
   margin-left: auto;
-  padding: 0 14px;
+  padding: 0 16px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-pill);
   color: var(--text-2);
@@ -1716,9 +1800,11 @@ main,
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(40px, 6vh, 64px);
-  min-height: calc(100svh - var(--topbar-h) - 90px);
-  padding: clamp(32px, 6vh, 72px) var(--gutter);
+  gap: clamp(40px, 6.5vh, 72px);
+  /* the composition owns the first viewport (footer sits below the fold) and
+     is optically centred, with real air between the topbar and the numerals */
+  min-height: calc(100svh - var(--topbar-h));
+  padding: clamp(48px, 9vh, 112px) var(--gutter) clamp(40px, 7vh, 88px);
 }
 
 .lost__screen {
@@ -1749,7 +1835,7 @@ main,
 .lost__code {
   position: relative;
   font-family: var(--font-display);
-  font-size: clamp(140px, 26vw, 300px);
+  font-size: clamp(132px, 19vw, 240px);
   font-weight: 900;
   line-height: 0.8;
   letter-spacing: 0.01em;
@@ -1850,7 +1936,7 @@ main,
   min-height: 52px;
   padding: 10px 16px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--btn-radius);
   background: linear-gradient(180deg, var(--surface-1), var(--surface-0));
   box-shadow: var(--shadow-raised);
   font-size: 13px;
@@ -1903,10 +1989,13 @@ main,
         the shelf inside the first viewport ---- */
 @media (min-width: 761px) and (max-height: 820px) {
   :root { --tile-w: clamp(190px, 15vw, 240px); }
-  .stage { --stage-pad-top: 16px; }
+  .stage {
+    --stage-pad-top: 16px;
+    --title-fs: min(var(--step-5), 11.6vh);
+    --kicker-mb: 8px;
+    --title-mb: 12px;
+  }
   .stage__intro { margin-bottom: 10px; font-size: 12px; }
-  .stage__kicker { margin-bottom: 8px; }
-  .stage__title { font-size: min(var(--step-5), 11.6vh); margin-bottom: 12px; }
   .stage__pitch { font-size: 16px; line-height: 1.5; min-height: calc(3 * 1.5em); margin-bottom: 14px; }
   .stage__meta { --meta-fs: 13px; margin-bottom: 16px; }
   .stage__meta-item { padding-top: 8px; }
@@ -1927,9 +2016,16 @@ main,
   .topnav a { letter-spacing: 0.1em; }
   .status-pill__label { display: none; }
 
-  /* copy spans the full width here: art lives in the top band and fades out below */
+  /* copy spans more of the width here: the art keeps to the right and the
+     top band, and fades out behind the copy */
   .stage__art {
-    --fade-x: linear-gradient(90deg, rgb(0 0 0 / 0.3) 0%, rgb(0 0 0 / 0.6) 50%, #000 90%);
+    --fade-x: linear-gradient(90deg,
+      rgb(0 0 0 / 0) 0%,
+      rgb(0 0 0 / 0.04) 22%,
+      rgb(0 0 0 / 0.16) 36%,
+      rgb(0 0 0 / 0.42) 50%,
+      rgb(0 0 0 / 0.76) 64%,
+      #000 82%);
     --fade-y: linear-gradient(0deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.04) 30%, rgb(0 0 0 / 0.14) 50%, rgb(0 0 0 / 0.5) 64%, #000 82%);
   }
 
@@ -1973,6 +2069,12 @@ main,
   }
   .section__desc { justify-self: start; text-align: left; }
 
+  /* portrait tablets: the art is a full-width band on top; the copy sits
+     below it, where the vertical fade has already cleared it */
+  .stage__art {
+    --fade-x: linear-gradient(90deg, rgb(0 0 0 / 0.3) 0%, rgb(0 0 0 / 0.6) 50%, #000 90%);
+  }
+
   /* meta values can wrap below ~960px: equal columns, two lines reserved,
      so selection never shifts layout */
   .stage__meta { grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
@@ -2008,7 +2110,7 @@ main,
     align-content: start;
     padding: 18px 18px 18px 20px;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--tile-radius);
     background: linear-gradient(180deg, var(--surface-1), var(--surface-0));
     box-shadow: inset 3px 0 0 var(--row-accent, var(--accent)), var(--shadow-raised);
   }
@@ -2056,6 +2158,13 @@ main,
 
   .index-table td[data-label] { font-size: 14px; color: var(--text-1); }
 
+  /* token cells are blocks here: pull left by one separator and clip it */
+  .index-table tbody td:has(> .tok) {
+    padding-left: 0;
+    clip-path: inset(-1em -3em -1em var(--tok-sep));
+  }
+  .index-table td:has(> .tok)::before { margin-inline-start: var(--tok-sep); }
+
   .index-table__links {
     grid-column: 1 / -1;
     display: flex !important;
@@ -2076,6 +2185,7 @@ main,
 @media (max-width: 760px) {
   :root {
     --topbar-h: 56px;
+    --dock-h: 58px;
     --micro: 12px;
     --tile-w: 74vw;
   }
@@ -2097,98 +2207,282 @@ main,
   .sfx-toggle { gap: 8px; }
   .sfx-toggle__state { display: none; }
 
-  /* stage stops being full-bleed: art becomes a 16:10 block on top */
-  .stage {
-    display: flex;
+  /* ---- Section dock: the topnav becomes a fixed bottom tab bar ---------- */
+  html { scroll-padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom) + 8px); }
+
+  .topnav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    padding: 0 max(6px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px, env(safe-area-inset-left));
+    background: linear-gradient(180deg, rgb(var(--void-rgb) / 0.8), rgb(var(--void-rgb) / 0.92));
+    border-top: 1px solid rgb(255 255 255 / 0.09);
+    box-shadow: 0 -12px 32px -12px rgb(0 0 0 / 0.8);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+    transition: transform var(--dur-3) var(--ease-out), opacity var(--dur-2) var(--ease-out), visibility 0s;
+  }
+
+  .topnav a {
     flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: var(--dock-h);
+    padding: 0 4px;
+    font-size: 12px;
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    color: var(--text-2);
+  }
+
+  .topnav__num { font-size: 12px; letter-spacing: 0.08em; color: var(--text-3); }
+
+  /* indicator: a lit bar on the dock's top edge */
+  .topnav a::after {
+    top: -1px;
+    bottom: auto;
+    left: 30%;
+    right: 30%;
+    height: 2px;
+    border-radius: 0 0 2px 2px;
+    transform-origin: center;
+  }
+
+  .topnav a:hover,
+  .topnav a:active,
+  .topnav a:focus-visible { color: var(--accent); }
+
+  .topnav a:hover .topnav__num,
+  .topnav a:active .topnav__num,
+  .topnav a:focus-visible .topnav__num { color: var(--accent); }
+
+  .topnav a:focus-visible { outline-offset: -4px; }
+
+  /* the dock waits out the boot (the topbar's reveal transform would carry it) */
+  .is-booting .topnav,
+  .is-revealing .topnav {
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0, 100%, 0);
+    transition: none;
+  }
+
+  body:not(.page-404) .footer { padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom)); }
+
+  /* ---- Stage, phone layout --------------------------------------------
+     Not full-bleed any more: one grid, no reserved heights (the copy may vary
+     by title here). .stage__content dissolves (display: contents) so its
+     children can sit on the art:
+       1 intro strip · 2-4 art (16:9) with kicker + title on its scrim ·
+       5 pitch · 6 spec list · 7 actions in one row · 8 shelf.
+     At 390x844 Play and the top of the tile rail both land above the fold. */
+  .stage {
+    display: grid;
+    /* main = LED | "Now selected" | count | rest, so the dissolved kicker can
+       line up on one row; everything else spans the whole main column */
+    grid-template-columns:
+      [full-start] max(var(--gutter), env(safe-area-inset-left))
+      [main-start] auto auto auto minmax(0, 1fr)
+      [main-end] max(var(--gutter), env(safe-area-inset-right)) [full-end];
+    grid-template-rows: auto minmax(48px, 1fr) auto auto auto auto auto auto;
     margin-top: 0;
     padding-top: 0;
     min-height: 0;
   }
 
-  .stage__art {
-    position: relative;
-    inset: auto;
-    z-index: 0;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-  }
-
-  .stage__img { object-position: center; }
+  .stage__content { display: contents; }
+  .stage__content::before { content: none; }
 
   .stage__art {
     --fade-x: linear-gradient(#000, #000);
-    --fade-y: linear-gradient(0deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.25) 18%, #000 52%);
+    --fade-y: linear-gradient(0deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.55) 12%, #000 34%);
+    grid-area: 2 / full / 5 / full;
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    min-height: calc(100vw * 9 / 16);
   }
 
-  .stage__scrim { background: none; }
+  .stage__img { object-position: center 38%; }
+
+  /* title scrim: near-solid at the floor, clear by two thirds up the art */
+  .stage__scrim {
+    background:
+      linear-gradient(0deg,
+        rgb(var(--void-rgb) / 0.92) 0%,
+        rgb(var(--void-rgb) / 0.8) 20%,
+        rgb(var(--void-rgb) / 0.5) 38%,
+        rgb(var(--void-rgb) / 0.18) 56%,
+        rgb(var(--void-rgb) / 0) 70%),
+      linear-gradient(180deg, rgb(var(--void-rgb) / 0.45) 0, rgb(var(--void-rgb) / 0) 26%);
+  }
 
   .stage::before {
-    background: radial-gradient(90% 30% at 50% 22%, rgb(var(--accent-rgb) / 0.16), rgb(var(--accent-rgb) / 0) 70%);
+    background: radial-gradient(110% 38% at 24% 34%, rgb(var(--accent-rgb) / 0.16), rgb(var(--accent-rgb) / 0) 70%);
   }
 
   .stage__art::after { display: none; }
 
-  .stage__content {
-    max-width: none;
-    margin-top: -40px;
-    padding: 0 var(--gutter) 8px;
-  }
-
-  .stage__attract {
-    left: var(--gutter);
-    right: var(--gutter);
-    top: -40px;
-    bottom: auto;
-  }
-
   .stage__intro {
-    gap: 10px;
-    margin-bottom: 14px;
+    grid-area: 1 / main;
+    margin: 0;
+    padding: 11px 0 10px;
     font-size: 12px;
-    letter-spacing: 0.12em;
+    line-height: 16px;
+    /* one line at 360px and up: tracking opens up only as width allows */
+    letter-spacing: clamp(0px, calc((100vw - 36px) / 45 - 7.2px), 0.08em);
+    color: var(--text-2);
   }
 
-  .stage__intro::before { width: 18px; }
+  .stage__intro::before { display: none; }
 
-  /* two rows reserved: the note chip wraps under the count on phones */
-  .stage__kicker { gap: 8px 10px; margin-bottom: 10px; min-height: 56px; align-content: flex-start; }
-  .stage__count { padding-left: 10px; }
+  /* below the art the copy sits on plain void: no glow halos needed */
+  .stage__intro,
+  .stage__pitch,
+  .stage__meta { text-shadow: none; }
+
+  /* the kicker dissolves into the grid: LED, label and count sit on one row
+     just above the title; the note becomes a badge on the art's corner */
+  .stage__kicker {
+    display: contents;
+    letter-spacing: 0.12em;
+    color: var(--text-1);
+  }
+
+  .stage__kicker > * {
+    z-index: 1;
+    grid-row: 3;
+    align-self: center;
+    margin-bottom: 8px;
+    text-shadow: 0 0 3px rgb(var(--void-rgb) / 0.9), 0 0 12px rgb(var(--void-rgb) / 0.85), 0 1px 2px rgb(0 0 0 / 0.6);
+  }
+
+  .is-booting .stage__kicker > * { opacity: 0; transform: translate3d(0, 18px, 0); }
+  .is-revealing .stage__kicker > * { animation: fx-rise 440ms var(--ease-out) both; }
+
+  .stage__kicker > .led { grid-column: 2; margin-right: 10px; }
+  .stage__kicker > span:not([class]) { grid-column: 3; margin-right: 12px; }
+  .stage__count { grid-column: 4; justify-self: start; padding-left: 12px; }
+
+  .stage__note {
+    grid-area: 2 / main;
+    justify-self: start;
+    align-self: start;
+    margin: 12px 0 0;
+    padding: 4px 10px;
+    border-color: rgb(var(--accent-rgb) / 0.6);
+    background: rgb(var(--void-rgb) / 0.72);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    text-shadow: none;
+  }
 
   .stage__title {
+    grid-area: 4 / main;
+    z-index: 1;
     max-width: none;
-    min-height: calc(2 * 0.88em);
-    margin-bottom: 14px;
-    font-size: clamp(44px, 13vw, 64px);
-    line-height: 0.88;
+    min-height: 0;
+    margin: 0 0 14px -0.03em;
+    font-size: clamp(40px, 11.5vw, 60px);
+    line-height: 0.9;
   }
 
-  .stage__pitch { font-size: 16px; min-height: calc(4 * 1.55em); margin-bottom: 20px; }
+  .stage__pitch {
+    grid-area: 5 / main;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    max-width: none;
+    min-height: 0;
+    margin: 12px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+  }
 
+  /* spec list: label column + value, one line per row */
   .stage__meta {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 14px;
-    margin-bottom: 22px;
+    --meta-fs: 13px;
+    --tok-sep: 15px;
+    grid-area: 6 / main;
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 4px;
+    width: 100%;
+    margin: 16px 0 0;
+    padding-top: 11px;
   }
 
-  .stage__meta-item { padding-right: 10px; }
-  .stage__meta dd { min-height: calc(2 * 1.4em); }
+  .stage__meta::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 28px;
+    height: 1px;
+    background: var(--accent);
+    box-shadow: 0 0 6px rgb(var(--accent-rgb) / 0.8);
+  }
 
-  .stage__meta-item:nth-child(3),
-  .stage__meta-item:nth-child(4) { border-top: 1px solid var(--line); }
+  .stage__meta-item {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 12px;
+    padding: 0;
+    border-left: 0;
+  }
+
+  .stage__meta-item::before { display: none; }
+
+  .stage__meta dt {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+  }
+
+  .stage__meta dd { min-height: 0; line-height: 1.5; }
 
   .stage__actions {
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
+    grid-area: 7 / main;
+    flex-wrap: nowrap;
     gap: 10px;
+    margin-top: 18px;
   }
 
-  .stage__actions .btn { width: 100%; }
-  .stage__actions .btn--ghost { --btn-h: 48px; }
+  .stage__actions .btn--play {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 18px;
+  }
+
+  .stage__actions .btn--ghost {
+    --btn-h: 52px;
+    flex: none;
+    padding: 0 16px;
+    gap: 8px;
+  }
+
   .btn__kbd { display: none; }
 
-  .shelf { padding-top: 32px; }
+  /* attract progress rides the art's top edge (it never runs on touch) */
+  .stage__attract {
+    position: absolute;
+    grid-area: 2 / main;
+    top: 12px;
+    right: 0;
+    bottom: auto;
+    left: auto;
+    font-size: 12px;
+  }
+
+  .shelf { grid-area: 8 / full; padding-top: 22px; }
   .shelf__hint { display: none; }
 
   .shelf__track {
@@ -2197,7 +2491,7 @@ main,
     gap: 12px;
     scroll-snap-type: x mandatory;
     scroll-padding-inline: 13vw;
-    padding: 16px 13vw 36px var(--gutter);
+    padding: 16px 13vw 28px var(--gutter);
   }
 
   .shelf__item { scroll-snap-align: center; }
@@ -2205,8 +2499,7 @@ main,
   .tile__title { font-size: 22px; }
   .tile__body { left: 14px; right: 14px; bottom: 13px; }
 
-  .section { padding-top: 72px; }
-  .section:last-child { padding-bottom: 72px; }
+  .section { --section-pt: 64px; }
 
   .section__head { column-gap: 14px; }
   .section__num { font-size: 64px; }
@@ -2243,19 +2536,79 @@ main,
   .lost__path { font-size: 13px; }
 }
 
+/* ---- Dock scroll-spy: the tab of the section crossing the 40% line lights
+        up in the accent (CSS view timelines; elsewhere the dock simply has no
+        "current" state). Each link reads its section's timeline. ---- */
+@supports (animation-timeline: view()) and (timeline-scope: --a) {
+  @media (max-width: 760px) {
+    body { timeline-scope: --dock-1, --dock-2, --dock-3, --dock-4; }
+    #library { view-timeline: --dock-1 block; }
+    #index { view-timeline: --dock-2 block; }
+    #studio { view-timeline: --dock-3 block; }
+    #about { view-timeline: --dock-4 block; }
+    #library, #index, #studio, #about { view-timeline-inset: 0px; }
+
+    .topnav a[href="#shelf"] { --dock-tl: --dock-1; }
+    .topnav a[href="#index"] { --dock-tl: --dock-2; }
+    .topnav a[href="#studio"] { --dock-tl: --dock-3; }
+    .topnav a[href="#about"] { --dock-tl: --dock-4; }
+
+    .topnav a,
+    .topnav a .topnav__num { animation: dock-current linear none; }
+    .topnav a::after { animation: dock-current-bar linear none; }
+
+    .topnav a,
+    .topnav a .topnav__num,
+    .topnav a::after {
+      animation-timeline: var(--dock-tl);
+      animation-range: cover 60vh cover calc(100% - 40vh);
+    }
+  }
+}
+
+@keyframes dock-current {
+  from, to { color: var(--accent); }
+}
+
+@keyframes dock-current-bar {
+  from, to { transform: scaleX(1); }
+}
+
 @media (max-width: 420px) {
-  .brand__name { font-size: 18px; letter-spacing: 0.03em; }
-  .btn--portfolio { padding: 0 12px; }
+  .topbar { gap: 10px; }
+  .topbar__tools { gap: 6px; }
+  .brand { gap: 8px; }
+  .brand__name { font-size: 17px; letter-spacing: 0.03em; }
+  .sfx-toggle { padding: 0 12px; }
+  .btn--portfolio { gap: 6px; padding: 0 12px; letter-spacing: 0.04em; }
   .lost__list { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* ---- Touch: generous targets, no hover-only affordances ---- */
+/* narrowest phones: the SFX toggle keeps its LED and trades the word for a
+   speaker glyph (the word stays as its accessible name) */
+@media (max-width: 379px) {
+  .sfx-toggle > span:not(.led):not(.sfx-toggle__state) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .sfx-toggle::after {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 6h3l4-3v10l-4-3H2z'/%3E%3Cpath d='M11.2 5.6a3.4 3.4 0 0 1 0 4.8M13 3.8a6 6 0 0 1 0 8.4' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 6h3l4-3v10l-4-3H2z'/%3E%3Cpath d='M11.2 5.6a3.4 3.4 0 0 1 0 4.8M13 3.8a6 6 0 0 1 0 8.4' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+
+/* ---- Touch: generous targets, no hover-only affordances ----
+   (pills, small buttons, the footer link, index titles and inline prose links
+   are 44px hit targets at every size; see their base rules) */
 @media (pointer: coarse) {
-  .btn--sm { --btn-h: 44px; }
-  .status-pill,
-  .sfx-toggle,
-  .btn--portfolio { height: 44px; min-height: 44px; }
-  .footer__top { min-height: 44px; }
   .shelf__nav,
   .shelf__hint { display: none; }
   .linklist__arrow { width: 44px; height: 44px; }
@@ -2302,9 +2655,4 @@ main,
   .sfx-toggle:active { transform: none; }
 
   .linklist__item:hover { padding-left: 0; }
-}
-
-/* Coordinator seam fix (round 1): index title links are tap targets on touch layouts. */
-@media (max-width: 960px), (pointer: coarse) {
-  .index-table__title { display: inline-flex; align-items: center; min-height: 44px; }
 }
