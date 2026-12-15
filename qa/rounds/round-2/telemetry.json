@@ -1,0 +1,891 @@
+{
+  "round": "round-2",
+  "capturedAt": "2026-12-15T03:41:52.095Z",
+  "commit": "8f76d94",
+  "qaBridge": true,
+  "errors": {
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "failedRequests": 0,
+    "details": []
+  },
+  "scenarios": {
+    "00_desktop_1440_initial": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "url": "/?qa=1",
+      "qaState": {
+        "selected": {
+          "index": 0,
+          "slug": "box-battle",
+          "title": "Box Battle",
+          "accent": "#22c55e",
+          "hero": "/assets/img/covers/box-battle-1600.webp"
+        },
+        "tiles": 9,
+        "attract": {
+          "enabled": true,
+          "active": false,
+          "idleFor": 2,
+          "progress": 0
+        },
+        "boot": {
+          "shown": true,
+          "active": false,
+          "phase": "done",
+          "t": 0,
+          "done": true,
+          "skipped": true
+        },
+        "sfx": {
+          "enabled": false,
+          "context": null,
+          "played": 0
+        },
+        "field": {
+          "mode": "grid",
+          "running": true,
+          "awake": true,
+          "ripples": 0,
+          "pulses": 1,
+          "lastPulseAt": 0,
+          "reducedMotion": false,
+          "cols": 53,
+          "rows": 34,
+          "dpr": 1
+        },
+        "clock": {
+          "now": 2,
+          "frame": 120,
+          "manual": true
+        },
+        "rootAccent": "rgb(34, 197, 94)",
+        "reducedMotion": false,
+        "scrollY": 0,
+        "activeElement": "body",
+        "runtimeErrors": []
+      }
+    },
+    "01_desktop_keyboard_select": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "url": "/?qa=1",
+      "qaState": {
+        "selected": {
+          "index": 3,
+          "slug": "silk",
+          "title": "Silk",
+          "accent": "#7c7dff",
+          "hero": "/assets/img/covers/silk-1600.webp"
+        },
+        "tiles": 9,
+        "attract": {
+          "enabled": true,
+          "active": false,
+          "idleFor": 1.25,
+          "progress": 0
+        },
+        "boot": {
+          "shown": true,
+          "active": false,
+          "phase": "done",
+          "t": 0,
+          "done": true,
+          "skipped": true
+        },
+        "sfx": {
+          "enabled": false,
+          "context": null,
+          "played": 0
+        },
+        "field": {
+          "mode": "grid",
+          "running": true,
+          "awake": true,
+          "ripples": 2,
+          "pulses": 4,
+          "lastPulseAt": 2.5,
+          "reducedMotion": false,
+          "cols": 53,
+          "rows": 34,
+          "dpr": 1
+        },
+        "clock": {
+          "now": 3.75,
+          "frame": 225,
+          "manual": true
+        },
+        "rootAccent": "rgb(124, 125, 255)",
+        "reducedMotion": false,
+        "scrollY": 0,
+        "activeElement": "silk",
+        "runtimeErrors": []
+      }
+    },
+    "02_desktop_index": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "url": "/?qa=1",
+      "qaState": {
+        "selected": {
+          "index": 0,
+          "slug": "box-battle",
+          "title": "Box Battle",
+          "accent": "#22c55e",
+          "hero": "/assets/img/covers/box-battle-1600.webp"
+        },
+        "tiles": 9,
+        "attract": {
+          "enabled": true,
+          "active": false,
+          "idleFor": 0,
+          "progress": 0
+        },
+        "boot": {
+          "shown": true,
+          "active": false,
+          "phase": "done",
+          "t": 0,
+          "done": true,
+          "skipped": true
+        },
+        "sfx": {
+          "enabled": false,
+          "context": null,
+          "played": 0
+        },
+        "field": {
+          "mode": "grid",
+          "running": true,
+          "awake": false,
+          "ripples": 0,
+          "pulses": 1,
+          "lastPulseAt": 0,
+          "reducedMotion": false,
+          "cols": 53,
+          "rows": 34,
+          "dpr": 1
+        },
+        "clock": {
+          "now": 3,
+          "frame": 180,
+          "manual": true
+        },
+        "rootAccent": "rgb(34, 197, 94)",
+        "reducedMotion": false,
+        "scrollY": 905,
+        "activeElement": "body",
+        "runtimeErrors": []
+      }
+    },
+    "03_desktop_boot_sequence": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "url": "/?qa=1",
+      "qaState": {
+        "selected": {
+          "index": 0,
+          "slug": "box-battle",
+          "title": "Box Battle",
+          "accent": "#22c55e",
+          "hero": "/assets/img/covers/box-battle-1600.webp"
+        },
+        "tiles": 9,
+        "attract": {
+          "enabled": true,
+          "active": false,
+          "idleFor": 0,
+          "progress": 0
+        },
+        "boot": {
+          "shown": true,
+          "active": true,
+          "phase": "log",
+          "t": 0.7,
+          "done": false,
+          "skipped": false
+        },
+        "sfx": {
+          "enabled": false,
+          "context": null,
+          "played": 0
+        },
+        "field": {
+          "mode": "grid",
+          "running": true,
+          "awake": true,
+          "ripples": 1,
+          "pulses": 1,
+          "lastPulseAt": 0,
+          "reducedMotion": false,
+          "cols": 53,
+          "rows": 34,
+          "dpr": 1
+        },
+        "clock": {
+          "now": 0.7,
+          "frame": 42,
+          "manual": true
+        },
+        "rootAccent": "rgb(34, 197, 94)",
+        "reducedMotion": false,
+        "scrollY": 0,
+        "activeElement": "body",
+        "runtimeErrors": []
+      },
+      "note": "Captured mid power-on/boot sequence (t≈0.7s of simulated time)."
+    },
+    "04_mobile_390_top": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "url": "/?qa=1",
+      "qaState": {
+        "selected": {
+          "index": 0,
+          "slug": "box-battle",
+          "title": "Box Battle",
+          "accent": "#22c55e",
+          "hero": "/assets/img/covers/box-battle-1600.webp"
+        },
+        "tiles": 9,
+        "attract": {
+          "enabled": false,
+          "active": false,
+          "idleFor": 0,
+          "progress": 0
+        },
+        "boot": {
+          "shown": true,
+          "active": false,
+          "phase": "done",
+          "t": 0,
+          "done": true,
+          "skipped": true
+        },
+        "sfx": {
+          "enabled": false,
+          "context": null,
+          "played": 0
+        },
+        "field": {
+          "mode": "grid",
+          "running": true,
+          "awake": true,
+          "ripples": 0,
+          "pulses": 1,
+          "lastPulseAt": 0,
+          "reducedMotion": false,
+          "cols": 15,
+          "rows": 32,
+          "dpr": 1.5
+        },
+        "clock": {
+          "now": 2,
+          "frame": 120,
+          "manual": true
+        },
+        "rootAccent": "rgb(34, 197, 94)",
+        "reducedMotion": false,
+        "scrollY": 0,
+        "activeElement": "body",
+        "runtimeErrors": []
+      }
+    },
+    "05_mobile_390_library": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "url": "/?qa=1",
+      "qaState": {
+        "selected": {
+          "index": 0,
+          "slug": "box-battle",
+          "title": "Box Battle",
+          "accent": "#22c55e",
+          "hero": "/assets/img/covers/box-battle-1600.webp"
+        },
+        "tiles": 9,
+        "attract": {
+          "enabled": false,
+          "active": false,
+          "idleFor": 0,
+          "progress": 0
+        },
+        "boot": {
+          "shown": true,
+          "active": false,
+          "phase": "done",
+          "t": 0,
+          "done": true,
+          "skipped": true
+        },
+        "sfx": {
+          "enabled": false,
+          "context": null,
+          "played": 0
+        },
+        "field": {
+          "mode": "grid",
+          "running": true,
+          "awake": false,
+          "ripples": 0,
+          "pulses": 1,
+          "lastPulseAt": 0,
+          "reducedMotion": false,
+          "cols": 15,
+          "rows": 32,
+          "dpr": 1.5
+        },
+        "clock": {
+          "now": 3,
+          "frame": 180,
+          "manual": true
+        },
+        "rootAccent": "rgb(34, 197, 94)",
+        "reducedMotion": false,
+        "scrollY": 503,
+        "activeElement": "body",
+        "runtimeErrors": []
+      }
+    },
+    "06_404_page": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "url": "/does-not-exist/?qa=1",
+      "qaState": {
+        "selected": null,
+        "tiles": 0,
+        "attract": {
+          "enabled": false,
+          "active": false,
+          "idleFor": 0,
+          "progress": 0
+        },
+        "boot": {
+          "shown": false,
+          "active": false,
+          "phase": "done",
+          "t": 0,
+          "done": true,
+          "skipped": false
+        },
+        "sfx": {
+          "enabled": false,
+          "context": null,
+          "played": 0
+        },
+        "field": {
+          "mode": "static",
+          "running": true,
+          "awake": false,
+          "ripples": 0,
+          "pulses": 0,
+          "lastPulseAt": null,
+          "reducedMotion": false,
+          "cols": 0,
+          "rows": 0,
+          "dpr": 1
+        },
+        "clock": {
+          "now": 1.5,
+          "frame": 90,
+          "manual": true
+        },
+        "rootAccent": "rgb(34, 197, 94)",
+        "reducedMotion": false,
+        "scrollY": 0,
+        "activeElement": "body",
+        "runtimeErrors": []
+      },
+      "httpStatus": 404
+    }
+  },
+  "layout": {
+    "desktop1440": {
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "docHeight": 4068,
+      "smallTextCount": 0,
+      "smallTextSamples": [],
+      "interactiveCount": 58,
+      "smallTapTargetCount": 0,
+      "smallTapTargetSamples": [],
+      "brokenImages": []
+    },
+    "mobile390": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "docHeight": 6872,
+      "smallTextCount": 0,
+      "smallTextSamples": [],
+      "interactiveCount": 56,
+      "smallTapTargetCount": 0,
+      "smallTapTargetSamples": [],
+      "brokenImages": []
+    },
+    "tablet768": {
+      "overflowX": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "docHeight": 4699,
+      "smallTextCount": 0,
+      "smallTextSamples": [],
+      "interactiveCount": 54,
+      "smallTapTargetCount": 0,
+      "smallTapTargetSamples": [],
+      "brokenImages": []
+    },
+    "wide1920": {
+      "overflowX": false,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "docHeight": 4221,
+      "smallTextCount": 0,
+      "smallTextSamples": [],
+      "interactiveCount": 58,
+      "smallTapTargetCount": 0,
+      "smallTapTargetSamples": [],
+      "brokenImages": []
+    },
+    "laptop1280x720": {
+      "overflowX": false,
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "docHeight": 3910,
+      "smallTextCount": 0,
+      "smallTextSamples": [],
+      "interactiveCount": 58,
+      "smallTapTargetCount": 0,
+      "smallTapTargetSamples": [],
+      "brokenImages": []
+    },
+    "page404": {
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "docHeight": 1045,
+      "smallTextCount": 0,
+      "smallTextSamples": [],
+      "interactiveCount": 15,
+      "smallTapTargetCount": 0,
+      "smallTapTargetSamples": [],
+      "brokenImages": []
+    }
+  },
+  "a11y": {
+    "axeDesktop": {
+      "violationCount": 0,
+      "violations": []
+    },
+    "axeMobile": {
+      "violationCount": 0,
+      "violations": []
+    }
+  },
+  "interaction": {
+    "keyboard": {
+      "pressed": "focus first tile, ArrowRight x3",
+      "activeElement": {
+        "tag": "a",
+        "text": "04 Silk, 3D boss fight",
+        "href": "/silk/",
+        "focusVisible": true
+      },
+      "selectionBefore": "box-battle",
+      "selectionAfter": "silk",
+      "accentBefore": "#22c55e",
+      "accentAfter": "#7c7dff",
+      "selectionChanged": true,
+      "enterNavigatesTo": "/silk/"
+    },
+    "hover": {
+      "hoveredIndex": 5,
+      "selectedAfterHover": "airborne"
+    },
+    "attract": {
+      "idleSecondsBeforeStart": 13.5,
+      "activeAfterIdle": true,
+      "selectedWhileIdle": [
+        "box-battle",
+        "box-battle",
+        "deep-dive"
+      ],
+      "activeAfterKeypress": false,
+      "interruptedByInput": true
+    },
+    "motionTiming": {
+      "heroCrossfade": {
+        "property": "opacity",
+        "durationMs": 420,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+      },
+      "tileTransform": {
+        "property": "transform",
+        "durationMs": 280,
+        "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)"
+      },
+      "rootAccent": {
+        "property": "--accent",
+        "durationMs": 420,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+      }
+    }
+  },
+  "reducedMotion": {
+    "prefersReduced": true,
+    "runningAnimations": 0,
+    "totalAnimations": 0,
+    "bootOverlayVisible": false,
+    "bridgeState": null
+  },
+  "noJs": {
+    "visibleLinks": 55,
+    "projectLinks": [
+      "/boxbattle/",
+      "/bubble-trouble/",
+      "/star-castle/",
+      "/silk/",
+      "/thunklings/",
+      "/airborne/",
+      "/barrack/",
+      "/bomberman/",
+      "/toy-store-shopping-spree/",
+      "/one-file-website/"
+    ],
+    "textLength": 3604
+  },
+  "perf": {
+    "frameTiming": {
+      "frames": 119,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "note": "headless software rendering; relative only"
+    },
+    "coldLoad": {
+      "requests": 23,
+      "bytes": 394632,
+      "byType": {
+        "link": 184594,
+        "script": 23196,
+        "img": 178980
+      },
+      "thirdParty": []
+    },
+    "lighthouse": {
+      "preset": "desktop",
+      "note": "containerized CPU; treat perf as a floor",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 646,
+      "cls": 0.002,
+      "tbtMs": 0,
+      "fcpMs": 307,
+      "totalByteWeight": 419758,
+      "failingAudits": []
+    }
+  },
+  "links": {
+    "checked": [
+      {
+        "href": "/",
+        "status": 200
+      },
+      {
+        "href": "https://www.stevencasteel.com",
+        "status": "unverified",
+        "note": "host not reachable from the QA sandbox"
+      },
+      {
+        "href": "/boxbattle/",
+        "status": 200
+      },
+      {
+        "href": "https://github.com/stevencasteel/boxbattle",
+        "status": 200
+      },
+      {
+        "href": "/bubble-trouble/",
+        "status": 200
+      },
+      {
+        "href": "/star-castle/",
+        "status": 200
+      },
+      {
+        "href": "/silk/",
+        "status": 200
+      },
+      {
+        "href": "/thunklings/",
+        "status": 200
+      },
+      {
+        "href": "/airborne/",
+        "status": 200
+      },
+      {
+        "href": "/barrack/",
+        "status": 200
+      },
+      {
+        "href": "/bomberman/",
+        "status": 200
+      },
+      {
+        "href": "/toy-store-shopping-spree/",
+        "status": 200
+      },
+      {
+        "href": "https://github.com/stevencasteel/bubble-trouble",
+        "status": 200
+      },
+      {
+        "href": "https://github.com/stevencasteel/star-castle",
+        "status": 200
+      },
+      {
+        "href": "https://github.com/stevencasteel/silk",
+        "status": 200
+      },
+      {
+        "href": "https://github.com/stevencasteel/thunklings",
+        "status": 200
+      },
+      {
+        "href": "https://github.com/stevencasteel/airborne",
+        "status": 200
+      },
+      {
+        "href": "https://github.com/stevencasteel/barrack",
+        "status": 200
+      },
+      {
+        "href": "https://github.com/stevencasteel/bomberman",
+        "status": 200
+      },
+      {
+        "href": "https://github.com/stevencasteel/toy-store-shopping-spree",
+        "status": 200
+      },
+      {
+        "href": "https://technomancytavern.com",
+        "status": "unverified",
+        "note": "host not reachable from the QA sandbox"
+      },
+      {
+        "href": "https://tmtvrn.github.io/MIDImancy/",
+        "status": "unverified",
+        "note": "host not reachable from the QA sandbox"
+      },
+      {
+        "href": "https://tmtvrn.github.io/snot-shot-web/play/",
+        "status": "unverified",
+        "note": "host not reachable from the QA sandbox"
+      },
+      {
+        "href": "https://tmtvrn.github.io/snot-shot-web/devlog/",
+        "status": "unverified",
+        "note": "host not reachable from the QA sandbox"
+      },
+      {
+        "href": "https://archive.org/details/anime-according-to-ai-zip",
+        "status": "unverified",
+        "note": "host not reachable from the QA sandbox"
+      },
+      {
+        "href": "https://github.com/stevencasteel",
+        "status": "unverified",
+        "note": "host not reachable from the QA sandbox"
+      },
+      {
+        "href": "https://stevencasteel.itch.io",
+        "status": "unverified",
+        "note": "host not reachable from the QA sandbox"
+      },
+      {
+        "href": "/one-file-website/",
+        "status": 200
+      }
+    ],
+    "broken": [],
+    "unverified": [
+      "https://www.stevencasteel.com",
+      "https://technomancytavern.com",
+      "https://tmtvrn.github.io/MIDImancy/",
+      "https://tmtvrn.github.io/snot-shot-web/play/",
+      "https://tmtvrn.github.io/snot-shot-web/devlog/",
+      "https://archive.org/details/anime-according-to-ai-zip",
+      "https://github.com/stevencasteel",
+      "https://stevencasteel.itch.io"
+    ]
+  },
+  "images": {
+    "inventory": [
+      {
+        "src": "/assets/img/mark.svg",
+        "loading": "auto",
+        "w": 36,
+        "h": 36,
+        "rw": 36,
+        "alt": ""
+      },
+      {
+        "src": "/assets/img/covers/box-battle-1600.webp",
+        "loading": "auto",
+        "w": 1440,
+        "h": 900,
+        "rw": 1440,
+        "alt": ""
+      },
+      {
+        "src": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
+        "loading": "auto",
+        "w": 1,
+        "h": 1,
+        "rw": 1440,
+        "alt": ""
+      },
+      {
+        "src": "/assets/img/covers/box-battle-400.webp",
+        "loading": "auto",
+        "w": 290,
+        "h": 181,
+        "rw": 268,
+        "alt": ""
+      },
+      {
+        "src": "/assets/img/covers/deep-dive-400.webp",
+        "loading": "auto",
+        "w": 290,
+        "h": 181,
+        "rw": 250,
+        "alt": ""
+      },
+      {
+        "src": "/assets/img/covers/star-castle-400.webp",
+        "loading": "auto",
+        "w": 290,
+        "h": 181,
+        "rw": 250,
+        "alt": ""
+      },
+      {
+        "src": "/assets/img/covers/silk-400.webp",
+        "loading": "auto",
+        "w": 290,
+        "h": 181,
+        "rw": 250,
+        "alt": ""
+      },
+      {
+        "src": "/assets/img/covers/thunklings-400.webp",
+        "loading": "lazy",
+        "w": 290,
+        "h": 181,
+        "rw": 250,
+        "alt": ""
+      },
+      {
+        "src": "/assets/img/covers/airborne-400.webp",
+        "loading": "lazy",
+        "w": 290,
+        "h": 181,
+        "rw": 250,
+        "alt": ""
+      },
+      {
+        "src": "/assets/img/covers/barrack-800.webp",
+        "loading": "lazy",
+        "w": 0,
+        "h": 0,
+        "rw": 250,
+        "alt": ""
+      },
+      {
+        "src": "/assets/img/covers/boiler-king-800.webp",
+        "loading": "lazy",
+        "w": 0,
+        "h": 0,
+        "rw": 250,
+        "alt": ""
+      },
+      {
+        "src": "/assets/img/covers/toy-store-800.webp",
+        "loading": "lazy",
+        "w": 0,
+        "h": 0,
+        "rw": 250,
+        "alt": ""
+      },
+      {
+        "src": "/assets/img/covers/technomancy-tavern-800.webp",
+        "loading": "lazy",
+        "w": 800,
+        "h": 500,
+        "rw": 715,
+        "alt": "Technomancy Tavern pixel-art banner: the wizard Mancy at the bar"
+      },
+      {
+        "src": "/assets/img/covers/midimancy-800.webp",
+        "loading": "lazy",
+        "w": 800,
+        "h": 500,
+        "rw": 246,
+        "alt": "MIDImancy workstation with a piano roll and lead cartridges"
+      },
+      {
+        "src": "/assets/img/covers/snot-shot-800.webp",
+        "loading": "lazy",
+        "w": 800,
+        "h": 500,
+        "rw": 246,
+        "alt": "Snot Shot gameplay: a slime hero dashing between viruses on a pink arena"
+      }
+    ],
+    "nonModern": 0,
+    "missingAlt": 0
+  },
+  "seo": {
+    "title": "Steven Casteel — Browser Games & Experiments",
+    "description": "A library of free browser games by Steven Casteel: Box Battle, Clawd's Deep Dive, Star Castle, Silk, Thunklings, Airborne!, Barrack, Boiler King and Toy Store Shopping Spree. No installs, just press play.",
+    "canonical": "https://stevencasteel.github.io/",
+    "ogImage": "https://stevencasteel.github.io/assets/og.jpg",
+    "twitterCard": "summary_large_image",
+    "jsonLdBlocks": 1,
+    "favicon": [
+      "/favicon.svg",
+      "/favicon-32.png"
+    ],
+    "manifest": "/site.webmanifest",
+    "lang": "en",
+    "h1Count": 1,
+    "landmarks": {
+      "header": true,
+      "main": true,
+      "nav": true,
+      "footer": true
+    },
+    "skipLink": true,
+    "robots.txt": true,
+    "sitemap.xml": true,
+    "404.html": true,
+    "site.webmanifest": true
+  }
+}

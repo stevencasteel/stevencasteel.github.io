@@ -190,7 +190,8 @@ async function main() {
       for (const f of ['robots.txt', 'sitemap.xml', '404.html', 'site.webmanifest']) telemetry.seo[f] = fs.existsSync(path.join(ROOT, f));
       // collect links for link check
       telemetry.links.raw = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')))]);
-      const imgs = await page.evaluate(() => [...document.querySelectorAll('img')].map((i) => ({ src: i.currentSrc || i.src, loading: i.loading, w: i.naturalWidth, h: i.naturalHeight, rw: Math.round(i.getBoundingClientRect().width), alt: i.getAttribute('alt') })));
+      const imgs = await page.evaluate(() => [...document.querySelectorAll('img')].filter((i) => !(i.getAttribute('src') || '').startsWith('data:'))
+        .map((i) => ({ src: i.currentSrc || '(not requested yet: lazy, off-screen)', loading: i.loading, naturalW: i.naturalWidth, slotW: Math.round(i.getBoundingClientRect().width), alt: i.getAttribute('alt') })));
       telemetry.images.inventory = imgs.map((i) => ({ ...i, src: i.src.replace(BASE, '') }));
       telemetry.images.nonModern = imgs.filter((i) => /\.(png|jpe?g)(\?|$)/i.test(i.src) && !/icon/.test(i.src)).length;
       telemetry.images.missingAlt = imgs.filter((i) => i.alt === null).length;
@@ -316,7 +317,9 @@ async function main() {
     // reduced motion
     {
       const { ctx, page } = await newPage(browser, 'reducedMotion', { reducedMotion: 'reduce' });
-      await page.goto(BASE + '/', { waitUntil: 'load' });
+      await page.goto(BASE + '/?qa=1', { waitUntil: 'load' });
+      await waitQA(page);
+      if (await hasQA(page)) { await qa(page, 'stepSim', 20); await qa(page, 'select', 3); await qa(page, 'stepSim', 1); }
       await page.waitForTimeout(1500);
       telemetry.reducedMotion = await page.evaluate(() => ({
         prefersReduced: matchMedia('(prefers-reduced-motion: reduce)').matches,

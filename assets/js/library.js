@@ -12,6 +12,7 @@ import { sfxState } from './sfx.js';
 
 const IDLE_BEFORE_ATTRACT = 12; // s without input before attract mode starts
 const ATTRACT_SLOT = 6;         // s per title while attracting
+const HOVER_INTENT = 0.09;      // s a mouse must rest on a tile before it re-themes the page
 const SWITCH_DUR = 0.45;        // s of `.is-switching` on the stage after a change
 const SCRAMBLE_DUR = 0.28;      // s for the title decode
 const SCRAMBLE_RATE = 30;       // glyph refreshes per second
@@ -124,6 +125,7 @@ export function initLibrary() {
   // input model
   track.addEventListener('pointerover', onTileHover);
   track.addEventListener('pointermove', onTileHover);
+  track.addEventListener('pointerleave', () => { hoverPending = null; });
   track.addEventListener('focusin', onTileFocus);
   track.addEventListener('scroll', onTrackScroll, { passive: true });
   document.addEventListener('keydown', onKeyDown);
@@ -177,7 +179,8 @@ export function select(index, { source = 'pointer', instant = false } = {}) {
 export function getSelection() {
   if (!ready || current < 0) return null;
   const c = catalog[current];
-  return { index: current, slug: c.slug, title: c.title, accent: c.accent, hero: c.hero };
+  const shown = el.heroes.find((l) => l.classList.contains('is-active'));
+  return { index: current, slug: c.slug, title: c.title, accent: c.accent, hero: (shown && (shown.currentSrc || shown.getAttribute('src')) || c.hero).replace(location.origin, '') };
 }
 
 export function attractState() {
@@ -491,8 +494,12 @@ function onTileHover(e) {
   if (!notePointer(e) && pointerStale) return;
   engage();
   const i = tileIndex(e.target);
-  if (i >= 0 && i !== current) select(i, { source: 'pointer' });
+  // hover intent: sweeping the cursor across the row shouldn't strobe the whole theme
+  if (i < 0 || i === current) { hoverPending = null; return; }
+  if (!hoverPending || hoverPending.i !== i) hoverPending = { i, t: 0 };
+  wake();
 }
+let hoverPending = null;
 
 function onTileFocus(e) {
   const i = tileIndex(e.target);
@@ -632,6 +639,14 @@ function tick(dt) {
     if (preloadIn <= 0) { preloadIn = 0; preloadNeighbours(); }
   }
 
+  if (hoverPending) {
+    hoverPending.t += dt;
+    if (hoverPending.t >= HOVER_INTENT) {
+      const { i } = hoverPending; hoverPending = null;
+      if (i !== current) select(i, { source: 'pointer' });
+    }
+  }
+
   if (launch) {
     launch.t += dt;
     if (launch.t >= LAUNCH_DELAY) { const { href } = launch; launch = null; location.assign(href); }
@@ -656,7 +671,7 @@ function tick(dt) {
     }
   }
 
-  if (!scr && switchT <= 0 && preloadIn <= 0 && !launch && !eligible && unsub) {
+  if (!scr && switchT <= 0 && preloadIn <= 0 && !launch && !hoverPending && !eligible && unsub) {
     unsub();
     unsub = null;
   }
