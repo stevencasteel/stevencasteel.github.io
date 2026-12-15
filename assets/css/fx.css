@@ -1,0 +1,678 @@
+/* ==========================================================================
+   fx.css — effects layer (FX / Motion builder). Loads after site.css.
+   Layout lives in site.css; this file only adds light, time and texture.
+
+   00  Boot overlay: tube, halves, beam, CRT layer
+   01  Boot panel: header, wordmark, log, slots, meter
+   02  Page underneath the boot + reveal stagger (html.is-booting / .is-revealing)
+   03  Stage CRT treatment + selection refresh sweep + title chroma
+   04  404 glitch
+   05  LED breathing
+   06  Responsive tweaks for the boot panel
+   07  Reduced motion
+
+   Hooks written by JS: boot.js sets --boot-* / --beam-* custom properties and
+   [data-phase] on .boot, .is-on/.is-done on log lines, html.is-booting/.is-revealing.
+   library.js sets .stage.is-switching (≈450 ms) and --accent / --accent-rgb on :root.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   00  Boot overlay
+   -------------------------------------------------------------------------- */
+.boot {
+  /* t = 0 pose, so the first paint (before boot.js runs) is a dark, live tube */
+  --boot-sx: 0.18;
+  --boot-sy: 0.004;
+  --boot-br: 1;
+  --boot-o: 0;
+  --beam-sx: 0;
+  --beam-o: 0;
+  --boot-split: 0;
+  --boot-flash: 0;
+  --boot-roll: 0;
+  --boot-progress: 0;
+  --phos: 34 197 94;              /* phosphor green: the BOX BATTLE signal colour */
+  --phos-ink: #dcffe8;
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-boot);
+  display: none;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  overflow: hidden;
+  contain: strict;
+  font-family: var(--font-mono);
+  color: #bfe9cc;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.is-booting .boot[data-boot] { display: grid; }
+
+/* once the screen starts to split, clicks go straight through to the page */
+.boot[data-phase="reveal"] { pointer-events: none; }
+
+/* The void is two halves that part along the phosphor line at the reveal. Each half
+   carries its share of one full-screen bloom + vignette (100% x 200% backgrounds) and a
+   dot lattice that echoes the signal field. */
+.boot::before,
+.boot::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  height: 50.2%;
+  background-color: var(--void);
+  background-image:
+    radial-gradient(ellipse 48% 44% at 50% 50%, rgb(var(--phos) / 0.15), rgb(var(--phos) / 0.05) 45%, rgb(var(--phos) / 0) 75%),
+    radial-gradient(circle at 50% 50%, rgb(205 230 214 / 0.11) 0 1px, rgb(0 0 0 / 0) 1.6px),
+    radial-gradient(ellipse 90% 85% at 50% 50%, rgb(0 0 0 / 0) 48%, rgb(0 0 0 / 0.72) 100%);
+  background-size: 100% 200%, 28px 28px, 100% 200%;
+  background-repeat: no-repeat, repeat, no-repeat;
+  will-change: transform;
+}
+
+.boot::before {
+  top: 0;
+  background-position: 50% 0, 50% 0, 50% 0;
+  transform: translate3d(0, calc(var(--boot-split) * -101%), 0);
+  box-shadow: 0 1px 0 rgb(var(--phos) / calc(min(var(--boot-split) * 8, 1) * 0.7)), 0 10px 40px rgb(var(--phos) / calc(min(var(--boot-split) * 8, 1) * 0.35));
+}
+
+.boot::after {
+  bottom: 0;
+  background-position: 50% 100%, 50% calc(-50dvh), 50% 100%;
+  transform: translate3d(0, calc(var(--boot-split) * 101%), 0);
+  box-shadow: 0 -1px 0 rgb(var(--phos) / calc(min(var(--boot-split) * 8, 1) * 0.7)), 0 -10px 40px rgb(var(--phos) / calc(min(var(--boot-split) * 8, 1) * 0.35));
+}
+
+/* the phosphor line: power-on sweep and the seam the screen opens from */
+.boot__beam {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: 2px;
+  margin-top: -1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(var(--phos) / 0), #eafff1 14%, #ffffff 50%, #eafff1 86%, rgb(var(--phos) / 0));
+  box-shadow:
+    0 0 8px 1px rgb(var(--phos) / 0.95),
+    0 0 34px 6px rgb(var(--phos) / 0.5),
+    0 0 120px 22px rgb(var(--phos) / 0.2);
+  transform: scaleX(var(--beam-sx));
+  opacity: var(--beam-o);
+}
+
+/* glass: pixel-aligned scanlines + tube vignette, a slow refresh roll, and the flash */
+.boot__crt {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, rgb(0 0 0 / 0) 0 2px, rgb(0 0 0 / 0.26) 2px 3px),
+    radial-gradient(ellipse 78% 74% at 50% 50%, rgb(0 0 0 / 0) 58%, rgb(0 0 0 / 0.5) 100%);
+  opacity: calc(1 - var(--boot-split));
+}
+
+.boot__crt::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 18%;
+  background: linear-gradient(180deg, rgb(var(--phos) / 0), rgb(var(--phos) / 0.03) 55%, rgb(214 255 228 / 0.045) 80%, rgb(var(--phos) / 0));
+  transform: translate3d(0, calc(var(--boot-roll) * 656% - 100%), 0);
+}
+
+.boot__crt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 62% 42% at 50% 50%, rgb(214 255 228 / 0.5), rgb(var(--phos) / 0.14) 45%, rgb(var(--phos) / 0) 75%);
+  opacity: var(--boot-flash);
+}
+
+/* --------------------------------------------------------------------------
+   01  Boot panel
+   -------------------------------------------------------------------------- */
+.boot__panel {
+  position: relative;
+  z-index: 1;
+  width: min(664px, 100%);
+  padding: 20px clamp(18px, 3.2vw, 34px) 22px;
+  border: 1px solid rgb(var(--phos) / 0.34);
+  border-radius: 6px;
+  background:
+    linear-gradient(180deg, rgb(var(--phos) / 0.07), rgb(var(--phos) / 0) 38%),
+    rgb(4 9 7 / 0.9);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.75),
+    0 0 0 7px rgb(255 255 255 / 0.018),
+    0 40px 90px -30px rgb(0 0 0 / 0.95),
+    0 0 80px -12px rgb(var(--phos) / 0.32),
+    inset 0 0 60px rgb(var(--phos) / 0.06),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+  font-size: 14px;
+  line-height: 1.5;
+  transform: scale(var(--boot-sx), var(--boot-sy));
+  filter: brightness(var(--boot-br));
+  opacity: var(--boot-o);
+  will-change: transform, filter, opacity;
+}
+
+/* machined corner brackets */
+.boot__panel::before {
+  --b: rgb(var(--phos) / 0.9);
+  content: "";
+  position: absolute;
+  inset: -8px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--b), var(--b)) 0 0 / 16px 2px no-repeat,
+    linear-gradient(var(--b), var(--b)) 0 0 / 2px 16px no-repeat,
+    linear-gradient(var(--b), var(--b)) 100% 0 / 16px 2px no-repeat,
+    linear-gradient(var(--b), var(--b)) 100% 0 / 2px 16px no-repeat,
+    linear-gradient(var(--b), var(--b)) 0 100% / 16px 2px no-repeat,
+    linear-gradient(var(--b), var(--b)) 0 100% / 2px 16px no-repeat,
+    linear-gradient(var(--b), var(--b)) 100% 100% / 16px 2px no-repeat,
+    linear-gradient(var(--b), var(--b)) 100% 100% / 2px 16px no-repeat;
+  filter: drop-shadow(0 0 4px rgb(var(--phos) / 0.8));
+}
+
+.boot__hdr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(var(--phos) / 0.9);
+}
+
+.boot__hdr-led {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal-green);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5), 0 0 10px rgb(var(--phos) / 0.95);
+}
+
+.boot__hdr-id { white-space: nowrap; }
+
+.boot__hdr-rule {
+  flex: 1;
+  min-width: 12px;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(var(--phos) / 0.4), rgb(var(--phos) / 0.06));
+}
+
+.boot__tc {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: var(--phos-ink);
+}
+
+.boot__brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 14px;
+  row-gap: 4px;
+  margin: 0 0 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed rgb(var(--phos) / 0.3);
+  font-family: var(--font-display);
+  font-size: clamp(44px, 5.4vw, 76px);
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  color: #f1fff5;
+  text-shadow:
+    -0.02em 0 0 rgb(255 52 96 / 0.5),
+    0.02em 0 0 rgb(64 200 255 / 0.5),
+    0 0 0.3em rgb(var(--phos) / 0.55),
+    0 0 2px rgb(var(--phos) / 0.9);
+}
+
+.boot__brand span {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+  color: var(--signal-green);
+  text-shadow: 0 0 10px rgb(var(--phos) / 0.75);
+}
+
+.boot__log {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.boot__line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75ch;
+  min-width: 0;
+  min-height: 1.5em;
+  white-space: nowrap;
+  color: #b8e2c5;
+  visibility: hidden;
+}
+
+.boot__line.is-on { visibility: visible; }
+
+.boot__key { flex: none; }
+
+/* dotted leaders draw left -> right (--lead 0..1 per line) */
+.boot__dots {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 3ch;
+  overflow: hidden;
+  color: rgb(var(--phos) / 0.42);
+  clip-path: inset(0 calc((1 - var(--lead, 0)) * 100%) 0 0);
+}
+
+.boot__dots::before {
+  content: "....................................................................................";
+  letter-spacing: 0.1em;
+}
+
+.boot__val {
+  flex: none;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--signal-green);
+  text-shadow: 0 0 10px rgb(var(--phos) / 0.8), 0 0 1px rgb(var(--phos));
+  visibility: hidden;
+}
+
+.boot__line.is-done .boot__val {
+  visibility: visible;
+  animation: fx-stamp 300ms var(--ease-out) both;
+}
+
+.boot__line--ready {
+  margin-top: 8px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #f4fff7;
+  text-shadow: 0 0 12px rgb(var(--phos) / 0.85), 0 0 2px rgb(var(--phos));
+}
+
+.boot__line--ready.is-done { animation: fx-ready 420ms var(--ease-out) both; }
+
+.boot__cursor {
+  display: inline-block;
+  width: 0.62em;
+  height: 1.14em;
+  margin-left: 2px;
+  vertical-align: -0.2em;
+  background: var(--phos-ink);
+  box-shadow: 0 0 10px rgb(var(--phos) / 0.95);
+}
+
+.boot__cursor.is-off { opacity: 0; }
+
+/* parked after a right-aligned value: overhang into the padding, don't shove the text */
+.boot__val { position: relative; }
+.boot__val .boot__cursor {
+  position: absolute;
+  left: 100%;
+  bottom: 0.12em;
+  margin-left: 5px;
+}
+
+/* nine cartridge slots light in each title's accent while the library mounts */
+.boot__slots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: rgb(var(--phos) / 0.85);
+}
+
+.boot__slots-row {
+  display: flex;
+  gap: 4px;
+}
+
+.boot__slot {
+  width: 15px;
+  height: 9px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  transition: background-color 90ms linear, box-shadow 180ms var(--ease-out);
+}
+
+.boot__slot.is-on {
+  background: var(--c, var(--signal-green));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35), 0 0 9px var(--c, var(--signal-green));
+}
+
+.boot__slots-count,
+.boot__pct {
+  font-variant-numeric: tabular-nums;
+  color: var(--phos-ink);
+}
+
+.boot__pct { margin-left: auto; }
+
+.boot__slots-label,
+.boot__slots-count,
+.boot__pct { white-space: nowrap; }
+
+.boot__meter {
+  position: relative;
+  height: 14px;
+  margin-top: 10px;
+  padding: 2px;
+  border: 1px solid rgb(var(--phos) / 0.42);
+  border-radius: 3px;
+  background: rgb(0 0 0 / 0.6);
+  box-shadow: inset 0 0 12px rgb(0 0 0 / 0.85), 0 0 18px -6px rgb(var(--phos) / 0.5);
+}
+
+.boot__meter-fill {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, #39e07a 0 7px, rgb(0 0 0 / 0) 7px 9px);
+  clip-path: inset(0 calc((1 - var(--boot-progress)) * 100%) 0 0);
+}
+
+/* hot leading edge of the meter */
+.boot__meter::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  left: calc(2px + var(--boot-progress) * (100% - 6px));
+  width: 2px;
+  background: #ffffff;
+  box-shadow: 0 0 10px 2px rgb(var(--phos) / 0.95);
+  opacity: min(1, calc(var(--boot-progress) * 40));
+}
+
+.boot__skip {
+  position: relative;
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(214 238 222 / 0.66);
+}
+
+@media (pointer: coarse) {
+  .boot__skip { visibility: hidden; }
+  .boot__skip::after {
+    content: "Tap anywhere to skip";
+    position: absolute;
+    inset: 0;
+    visibility: visible;
+  }
+}
+
+@keyframes fx-stamp {
+  0% { opacity: 0; filter: brightness(2.8); transform: translate3d(8px, 0, 0); }
+  35% { opacity: 1; }
+  100% { opacity: 1; filter: none; transform: none; }
+}
+
+@keyframes fx-ready {
+  0% { filter: brightness(2.2); }
+  100% { filter: none; }
+}
+
+/* --------------------------------------------------------------------------
+   02  Page underneath the boot, and the reveal stagger
+   The stage copy waits in its pre-reveal pose while the tube is up (never the
+   hero image, never the h1), then html.is-revealing (≈0.8 s) cascades it in:
+   kicker, title, pitch, meta, actions, then the shelf tiles left -> right.
+   If boot.js never runs, the inline watchdog drops .is-booting and all of this
+   is inert.
+   -------------------------------------------------------------------------- */
+.is-booting :is(.stage__kicker, .stage__pitch, .stage__meta, .stage__actions, .shelf__head, .shelf__item) {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+}
+
+.is-booting .stage__title { clip-path: inset(0 0 100% 0); }
+
+.is-revealing .topbar { animation: fx-drop 520ms var(--ease-out) both; }
+.is-revealing .stage__kicker { animation: fx-rise 440ms var(--ease-out) 0ms both; }
+.is-revealing .stage__title { animation: fx-raster 520ms var(--ease-out) 40ms both; }
+.is-revealing .stage__pitch { animation: fx-rise 440ms var(--ease-out) 110ms both; }
+.is-revealing .stage__meta { animation: fx-rise 440ms var(--ease-out) 160ms both; }
+.is-revealing .stage__actions { animation: fx-rise 440ms var(--ease-out) 210ms both; }
+.is-revealing .shelf__head { animation: fx-rise 420ms var(--ease-out) 130ms both; }
+.is-revealing .shelf__item { animation: fx-slot 340ms var(--ease-out) calc(150ms + var(--fx-i, 8) * 34ms) both; }
+
+.shelf__item:nth-child(1) { --fx-i: 0; }
+.shelf__item:nth-child(2) { --fx-i: 1; }
+.shelf__item:nth-child(3) { --fx-i: 2; }
+.shelf__item:nth-child(4) { --fx-i: 3; }
+.shelf__item:nth-child(5) { --fx-i: 4; }
+.shelf__item:nth-child(6) { --fx-i: 5; }
+.shelf__item:nth-child(7) { --fx-i: 6; }
+.shelf__item:nth-child(8) { --fx-i: 7; }
+.shelf__item:nth-child(9) { --fx-i: 8; }
+
+@keyframes fx-rise {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+/* the title is drawn top -> bottom like a raster, with a phosphor bloom that settles */
+@keyframes fx-raster {
+  0% { clip-path: inset(0 0 100% 0); transform: translate3d(0, 0.1em, 0); filter: brightness(1.9); }
+  70% { clip-path: inset(0 0 0 0); filter: brightness(1.15); }
+  100% { clip-path: inset(0 0 0 0); transform: none; filter: none; }
+}
+
+@keyframes fx-slot {
+  0% { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.96); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes fx-drop {
+  from { transform: translate3d(0, -100%, 0); }
+  to { transform: none; }
+}
+
+/* --------------------------------------------------------------------------
+   03  Stage: CRT glass on the art, refresh sweep on selection, title chroma
+   Both layers sit on the scrim (top of .stage__art), under the copy, so they
+   never touch text legibility. (.stage__art::after is site.css's frame mark.)
+   -------------------------------------------------------------------------- */
+.stage__scrim::before,
+.stage__scrim::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.stage__scrim::before {
+  inset: 0;
+  background:
+    repeating-linear-gradient(180deg, rgb(0 0 0 / 0) 0 2px, rgb(0 0 0 / 0.17) 2px 3px),
+    linear-gradient(90deg, rgb(255 40 90 / 0.045), rgb(255 40 90 / 0) 7%, rgb(40 180 255 / 0) 93%, rgb(40 180 255 / 0.05)),
+    radial-gradient(130% 120% at 62% 40%, rgb(0 0 0 / 0) 58%, rgb(0 0 0 / 0.36) 100%);
+}
+
+.stage__scrim::after {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 26%;
+  opacity: 0;
+  background: linear-gradient(180deg,
+    rgb(var(--accent-rgb) / 0) 0%,
+    rgb(var(--accent-rgb) / 0.07) 50%,
+    rgb(var(--accent-rgb) / 0.26) 86%,
+    rgb(255 255 255 / 0.5) 96.5%,
+    rgb(var(--accent-rgb) / 0.12) 98%,
+    rgb(var(--accent-rgb) / 0) 100%);
+  mix-blend-mode: screen;
+  transform: translate3d(0, -100%, 0);
+}
+
+.stage.is-switching .stage__scrim::after { animation: fx-sweep 450ms cubic-bezier(0.4, 0, 0.3, 1) both; }
+
+.stage.is-switching .stage__title { animation: fx-chroma 300ms linear; }
+
+@keyframes fx-sweep {
+  0% { opacity: 1; transform: translate3d(0, -100%, 0); }
+  82% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(0, 390%, 0); }
+}
+
+/* the 100% frame is left implicit so the title settles back to site.css's own shadow */
+@keyframes fx-chroma {
+  0% { text-shadow: -0.045em 0 0 rgb(255 40 90 / 0.8), 0.045em 0 0 rgb(40 200 255 / 0.8); translate: 0.02em 0; }
+  18% { text-shadow: 0.035em 0 0 rgb(255 40 90 / 0.7), -0.035em 0 0 rgb(40 200 255 / 0.7); translate: -0.015em 0; }
+  36% { text-shadow: -0.02em 0 0 rgb(255 40 90 / 0.55), 0.02em 0 0 rgb(40 200 255 / 0.55); translate: 0 0; }
+  60% { text-shadow: 0.01em 0 0 rgb(255 40 90 / 0.35), -0.01em 0 0 rgb(40 200 255 / 0.35); }
+}
+
+/* --------------------------------------------------------------------------
+   04  404: RGB-split glitch on [data-glitch], a short burst every 2.5 s
+   -------------------------------------------------------------------------- */
+:where([data-glitch]) { position: relative; }
+
+[data-glitch] { animation: fx-jolt 2.5s steps(1, end) infinite; }
+
+[data-glitch]::before,
+[data-glitch]::after {
+  content: attr(data-glitch);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--text-1);
+  background: var(--void);
+  clip-path: inset(0 0 100% 0);
+}
+
+/* each burst shows thin, sideways-torn copies of the numerals over a void backing */
+[data-glitch]::before {
+  text-shadow: -0.03em 0 0 rgb(255 54 96 / 0.9);
+  animation: fx-glitch-a 2.5s steps(1, end) infinite;
+}
+
+[data-glitch]::after {
+  text-shadow: 0.03em 0 0 rgb(64 208 255 / 0.9);
+  animation: fx-glitch-b 2.5s steps(1, end) infinite;
+}
+
+@keyframes fx-jolt {
+  0%, 81%, 89%, 100% { translate: 0 0; }
+  82% { translate: 0.012em 0; }
+  85% { translate: -0.01em 0; }
+}
+
+@keyframes fx-glitch-a {
+  0%, 79%, 91%, 100% { clip-path: inset(0 0 100% 0); transform: none; }
+  80% { clip-path: inset(16% 0 72% 0); transform: translate3d(-0.07em, 0, 0); }
+  83% { clip-path: inset(61% 0 27% 0); transform: translate3d(0.05em, 0, 0); }
+  86% { clip-path: inset(38% 0 55% 0); transform: translate3d(-0.04em, 0, 0); }
+  88% { clip-path: inset(80% 0 9% 0); transform: translate3d(0.06em, 0, 0); }
+}
+
+@keyframes fx-glitch-b {
+  0%, 81%, 92%, 100% { clip-path: inset(0 0 100% 0); transform: none; }
+  82% { clip-path: inset(46% 0 44% 0); transform: translate3d(0.06em, 0, 0); }
+  84% { clip-path: inset(6% 0 85% 0); transform: translate3d(-0.05em, 0, 0); }
+  87% { clip-path: inset(70% 0 21% 0); transform: translate3d(0.035em, 0, 0); }
+  90% { clip-path: inset(26% 0 66% 0); transform: translate3d(-0.045em, 0, 0); }
+}
+
+/* --------------------------------------------------------------------------
+   05  LED breathing (slow, subtle)
+   -------------------------------------------------------------------------- */
+.status-pill .led,
+.tile.is-selected .tile__led { animation: fx-breathe 2.8s ease-in-out infinite; }
+
+.status-pill--alert .led { animation-duration: 1.2s; }
+
+@keyframes fx-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* --------------------------------------------------------------------------
+   06  Boot panel on small / short screens
+   -------------------------------------------------------------------------- */
+@media (max-width: 480px) {
+  .boot__panel { padding: 16px 16px 18px; }
+  .boot__brand { font-size: 44px; column-gap: 10px; }
+  .boot__log { font-size: 12.5px; }
+  .boot__line { gap: 0.6ch; }
+  .boot__slot { width: 12px; }
+  .boot__slots { gap: 8px; }
+  .boot__slots-label { display: none; }
+}
+
+@media (max-height: 560px) {
+  .boot__brand { margin-bottom: 10px; padding-bottom: 10px; font-size: 38px; }
+  .boot__hdr { margin-bottom: 10px; }
+  .boot__log { gap: 0; }
+  .boot__slots { margin-top: 10px; }
+  .boot__skip { margin-top: 8px; }
+}
+
+/* --------------------------------------------------------------------------
+   07  Reduced motion: no boot, no loops, no entrances — everything at rest
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .boot,
+  .is-booting .boot[data-boot] { display: none !important; }
+
+  .boot *,
+  .is-revealing *,
+  .is-revealing .topbar,
+  .stage__scrim::after,
+  .stage.is-switching .stage__scrim::after,
+  .stage.is-switching .stage__title,
+  [data-glitch],
+  [data-glitch]::before,
+  [data-glitch]::after,
+  .status-pill .led,
+  .tile__led,
+  .tile.is-selected .tile__led { animation: none !important; }
+
+  [data-glitch]::before,
+  [data-glitch]::after { display: none; }
+
+  .is-booting :is(.stage__kicker, .stage__title, .stage__pitch, .stage__meta, .stage__actions, .shelf__head, .shelf__item) {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+}
