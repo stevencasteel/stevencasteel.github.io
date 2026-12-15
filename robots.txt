@@ -1,0 +1,6 @@
+# stevencasteel.github.io — Steven Casteel's arcade of browser games
+User-agent: *
+Allow: /
+Disallow: /client-intake/
+
+Sitemap: https://stevencasteel.github.io/sitemap.xml
