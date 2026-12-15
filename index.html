@@ -1,571 +1,493 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Steven Casteel // Central Terminal</title>
-  <style>
-    :root {
-      --void-bg: #07080b;
-      --surface-bg: #0c0e12;
-      --surface-elevated: #141820;
-      --surface-highlight: #1d222d;
-      --signal-green: #22c55e;
-      --signal-green-glow: rgba(34, 197, 94, 0.45);
-      --signal-red: #ef4444;
-      --signal-red-glow: rgba(239, 68, 68, 0.45);
-      --signal-yellow: #eab308;
-      --signal-yellow-glow: rgba(234, 179, 8, 0.45);
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Steven Casteel — Browser Games &amp; Experiments</title>
+  <meta name="description" content="A library of free browser games by Steven Casteel: Box Battle, Clawd's Deep Dive, Star Castle, Silk, Thunklings, Airborne!, Barrack, Boiler King and Toy Store Shopping Spree. No installs, just press play.">
+  <link rel="canonical" href="https://stevencasteel.github.io/">
+  <meta name="theme-color" content="#07080b">
+  <meta name="color-scheme" content="dark">
+  <meta name="author" content="Steven Casteel">
 
-      --shadow-light: -4px -4px 12px rgba(255, 255, 255, 0.03);
-      --shadow-dark: 6px 6px 18px rgba(0, 0, 0, 0.75);
-      --shadow-inset-light: inset -2px -2px 6px rgba(255, 255, 255, 0.01);
-      --shadow-inset-dark: inset 3px 3px 10px rgba(0, 0, 0, 0.9);
-    }
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Steven Casteel — Arcade">
+  <meta property="og:url" content="https://stevencasteel.github.io/">
+  <meta property="og:title" content="Steven Casteel — Browser Games &amp; Experiments">
+  <meta property="og:description" content="Nine free browser games and a few experiments. Pick a cartridge and press play.">
+  <meta property="og:image" content="https://stevencasteel.github.io/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Steven Casteel Arcade: a wall of game cover art with the site wordmark">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Steven Casteel — Browser Games &amp; Experiments">
+  <meta name="twitter:description" content="Nine free browser games and a few experiments. Pick a cartridge and press play.">
+  <meta name="twitter:image" content="https://stevencasteel.github.io/assets/og.jpg">
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100vw;
-      height: 100vh;
-      background-color: #050505;
-      color: #a0aec0;
-      overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-family: "SF Mono", Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      -webkit-touch-callout: none;
-      -webkit-user-select: none;
-      user-select: none;
-    }
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
 
-    .app-wrapper {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      width: 100%;
-      height: 100%;
-      background: radial-gradient(circle, #0a0d14 0%, #030406 100%);
-    }
+  <link rel="preload" href="/assets/fonts/big-shoulders-display-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/jetbrains-mono-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/img/covers/box-battle-1600.webp" as="image" type="image/webp" fetchpriority="high">
 
-    /* Outer Cabinet Frame mimicking the physical layout of BOX BATTLE */
-    .cabinet-outer {
-      position: relative;
-      width: min(95vw, 81.2vh);
-      height: min(111vw, 95vh);
-      border-radius: 20px;
-      background: #0f1218;
-      padding: 2.5vmin;
-      box-shadow:
-        -8px -8px 24px rgba(255, 255, 255, 0.02),
-        8px 8px 36px rgba(0, 0, 0, 0.95),
-        inset 0 0 30px rgba(0, 0, 0, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.01);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-sizing: border-box;
-    }
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/fx.css">
 
-    /* Screen Area */
-    .screen-inner {
-      width: 100%;
-      height: 100%;
-      background: var(--void-bg);
-      border-radius: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 2.5vmin;
-      box-sizing: border-box;
-      position: relative;
-      overflow: hidden;
-    }
+  <script>
+    /* Pre-paint flags: JS on, and whether the one-per-session boot sequence should run.
+       A watchdog removes the boot state if the module script never takes over. */
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      try {
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduce && !sessionStorage.getItem('hub:booted')) {
+          d.classList.add('is-booting');
+          setTimeout(function () { if (!window.__hubBootOwner) d.classList.remove('is-booting'); }, 2500);
+        }
+      } catch (e) { /* storage blocked: skip boot */ }
+    })();
+  </script>
+  <script type="module" src="/assets/js/main.js"></script>
 
-    /* CRT Overlay Effects */
-    .crt-scanlines {
-      position: relative;
-    }
-    .crt-scanlines::after {
-      content: " ";
-      display: block;
-      position: absolute;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      right: 0;
-      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.45) 50%);
-      z-index: 99;
-      background-size: 100% 4px;
-      pointer-events: none;
-    }
-
-    .crt-flicker {
-      animation: crt-flicker-animation 0.15s infinite alternate;
-    }
-    @keyframes crt-flicker-animation {
-      0% { opacity: 0.985; }
-      100% { opacity: 1; }
-    }
-
-    /* Top Gateway Panel pointing to www.stevencasteel.com */
-    .gateway-panel {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1.2vmin 2vmin;
-      border-radius: 1vmin;
-      background: var(--surface-bg);
-      box-shadow: var(--shadow-inset-light), var(--shadow-inset-dark);
-      border: 1px solid rgba(255, 255, 255, 0.02);
-      box-sizing: border-box;
-      z-index: 10;
-    }
-
-    .gateway-status {
-      display: flex;
-      align-items: center;
-      gap: 1.2vmin;
-    }
-
-    .led-dot {
-      width: 1.2vmin;
-      height: 1.2vmin;
-      border-radius: 25%;
-      background: var(--signal-green);
-      box-shadow: 0 0 8px var(--signal-green), 0 0 16px var(--signal-green-glow);
-    }
-
-    .gateway-label {
-      font-size: 1.1vmin;
-      font-weight: bold;
-      letter-spacing: 0.15em;
-      color: #718096;
-    }
-
-    .gateway-link {
-      font-size: 1.3vmin;
-      font-weight: bold;
-      letter-spacing: 0.15em;
-      color: var(--signal-green);
-      text-decoration: none;
-      text-shadow: 0 0 8px var(--signal-green-glow);
-      transition: color 0.15s ease, text-shadow 0.15s ease;
-    }
-
-    .gateway-link:hover {
-      color: #4ade80;
-      text-shadow: 0 0 12px #4ade80;
-    }
-
-    /* Central Title Block */
-    .title-banner {
-      text-align: center;
-      z-index: 2;
-      margin-top: 1.5vmin;
-    }
-
-    .system-tag {
-      font-size: 1.1vmin;
-      color: #4a5568;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      font-weight: bold;
-      border: 1px solid rgba(255, 255, 255, 0.03);
-      padding: 0.5vmin 1.4vmin;
-      border-radius: 0.4vmin;
-      background: rgba(0, 0, 0, 0.2);
-      display: inline-block;
-      margin-bottom: 1.5vmin;
-    }
-
-    .title-banner h1 {
-      font-size: 3.8vmin;
-      margin: 0;
-      letter-spacing: 0.2em;
-      font-weight: 900;
-      color: #ffffff;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95);
-      text-transform: uppercase;
-    }
-
-    .subtitle-text {
-      font-size: 1.25vmin;
-      color: var(--signal-green);
-      margin: 0.8vmin 0 0;
-      letter-spacing: 0.35em;
-      font-weight: bold;
-      text-shadow: 0 0 8px var(--signal-green-glow);
-    }
-
-    /* Buttons Hub */
-    .btn-container {
-      width: 100%;
-      max-width: 58vmin;
-      display: flex;
-      flex-direction: column;
-      gap: 1.8vmin;
-      z-index: 2;
-    }
-
-    .neo-btn-large {
-      display: flex;
-      align-items: center;
-      position: relative;
-      background: #0f1218;
-      box-shadow:
-        -4px -4px 10px rgba(255, 255, 255, 0.015),
-        6px 6px 15px rgba(0, 0, 0, 0.8),
-        inset 1px 1px 0px rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.03);
-      padding: 2.2vmin 3.2vmin;
-      border-radius: 1.2vmin;
-      cursor: pointer;
-      width: 100%;
-      box-sizing: border-box;
-      transition: all 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
-      outline: none;
-      text-decoration: none;
-      text-align: left;
-    }
-
-    .neo-btn-large:hover {
-      background: #0c0e12;
-      border-color: var(--signal-green);
-      box-shadow:
-        0 0 15px rgba(34, 197, 94, 0.15),
-        inset 0 0 8px rgba(34, 197, 94, 0.1),
-        6px 6px 18px rgba(0, 0, 0, 0.95);
-    }
-
-    .neo-btn-large:active {
-      transform: scale(0.98);
-    }
-
-    /* Indicator Light Left of the Button Label */
-    .btn-indicator-light {
-      width: 1vmin;
-      height: 1vmin;
-      border-radius: 50%;
-      background: #1e2430;
-      margin-right: 2.4vmin;
-      transition: all 0.15s ease;
-      flex-shrink: 0;
-      border: 1px solid rgba(0, 0, 0, 0.5);
-    }
-
-    .neo-btn-large:hover .btn-indicator-light {
-      background: var(--signal-green);
-      box-shadow:
-        0 0 10px var(--signal-green),
-        0 0 20px var(--signal-green-glow);
-    }
-
-    /* Color customizer for secondary projects */
-    .neo-btn-large.color-yellow:hover {
-      border-color: var(--signal-yellow);
-      box-shadow:
-        0 0 15px rgba(234, 179, 8, 0.15),
-        inset 0 0 8px rgba(234, 179, 8, 0.1),
-        6px 6px 18px rgba(0, 0, 0, 0.95);
-    }
-    .neo-btn-large.color-yellow:hover .btn-indicator-light {
-      background: var(--signal-yellow);
-      box-shadow:
-        0 0 10px var(--signal-yellow),
-        0 0 20px var(--signal-yellow-glow);
-    }
-
-    .neo-btn-large.color-red:hover {
-      border-color: var(--signal-red);
-      box-shadow:
-        0 0 15px rgba(239, 68, 68, 0.15),
-        inset 0 0 8px rgba(239, 68, 68, 0.1),
-        6px 6px 18px rgba(0, 0, 0, 0.95);
-    }
-    .neo-btn-large.color-red:hover .btn-indicator-light {
-      background: var(--signal-red);
-      box-shadow:
-        0 0 10px var(--signal-red),
-        0 0 20px var(--signal-red-glow);
-    }
-
-    .btn-label-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      flex-grow: 1;
-    }
-
-    .btn-main-label {
-      font-size: 1.7vmin;
-      font-weight: 800;
-      color: #a0aec0;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      transition: all 0.15s ease;
-    }
-
-    .neo-btn-large:hover .btn-main-label {
-      color: #ffffff;
-      text-shadow: 0 0 8px rgba(255, 255, 255, 0.2);
-    }
-
-    .btn-sub-label {
-      font-size: 1vmin;
-      font-weight: 500;
-      color: #4a5568;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      transition: all 0.15s ease;
-    }
-
-    .neo-btn-large:hover .btn-sub-label {
-      color: var(--signal-green);
-      opacity: 0.85;
-    }
-    .neo-btn-large.color-yellow:hover .btn-sub-label {
-      color: var(--signal-yellow);
-    }
-    .neo-btn-large.color-red:hover .btn-sub-label {
-      color: var(--signal-red);
-    }
-
-    .cursor-arrow-large {
-      color: var(--signal-green);
-      font-size: 1.8vmin;
-      font-weight: bold;
-      margin-left: 1vmin;
-      opacity: 0;
-      transform: scale(0.9);
-      transition: all 0.15s ease;
-    }
-
-    .neo-btn-large:hover .cursor-arrow-large {
-      opacity: 1;
-      transform: scale(1.15);
-      animation: arrow-blink 0.4s infinite alternate;
-    }
-    .neo-btn-large.color-yellow:hover .cursor-arrow-large {
-      color: var(--signal-yellow);
-    }
-    .neo-btn-large.color-red:hover .cursor-arrow-large {
-      color: var(--signal-red);
-    }
-
-    @keyframes arrow-blink {
-      0% { opacity: 0.4; }
-      100% { opacity: 1; }
-    }
-
-    /* Footer Metadata */
-    .title-screen-footer {
-      z-index: 2;
-      width: 100%;
-      margin-top: 1vmin;
-    }
-
-    .footer-deco-line {
-      height: 1px;
-      background: linear-gradient(
-        to right,
-        transparent,
-        rgba(255, 255, 255, 0.05) 20%,
-        rgba(255, 255, 255, 0.05) 80%,
-        transparent
-      );
-      width: 100%;
-      margin-bottom: 0.8vmin;
-    }
-
-    .footer-status-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.9vmin;
-      color: #4a5568;
-      letter-spacing: 0.15em;
-      padding: 0 1.6vmin;
-      text-transform: uppercase;
-    }
-
-    .footer-center-prompt {
-      color: #718096;
-      font-weight: bold;
-    }
-
-    /* Adaptive UI for Smaller Devices / Mobile Portals */
-    @media (max-width: 768px) and (pointer: coarse) {
-      .cabinet-outer {
-        width: 100vw;
-        height: 100vh;
-        border-radius: 0;
-        padding: 12px;
-        box-shadow: none;
-        border: none;
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://stevencasteel.github.io/#site",
+        "url": "https://stevencasteel.github.io/",
+        "name": "Steven Casteel — Arcade",
+        "description": "A library of free browser games and experiments by Steven Casteel.",
+        "publisher": { "@id": "https://stevencasteel.github.io/#person" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://stevencasteel.github.io/#person",
+        "name": "Steven Casteel",
+        "url": "https://www.stevencasteel.com",
+        "jobTitle": "Digital media generalist",
+        "sameAs": ["https://github.com/stevencasteel", "https://stevencasteel.itch.io", "https://www.stevencasteel.com"]
+      },
+      {
+        "@type": "ItemList",
+        "name": "Browser games by Steven Casteel",
+        "numberOfItems": 9,
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "item": { "@type": "VideoGame", "name": "Box Battle", "url": "https://stevencasteel.github.io/boxbattle/", "genre": "Action platformer", "gamePlatform": "Web browser", "image": "https://stevencasteel.github.io/assets/img/covers/box-battle-800.webp", "author": { "@id": "https://stevencasteel.github.io/#person" } } },
+          { "@type": "ListItem", "position": 2, "item": { "@type": "VideoGame", "name": "Clawd's Deep Dive", "url": "https://stevencasteel.github.io/bubble-trouble/", "genre": "Maze arcade", "gamePlatform": "Web browser", "image": "https://stevencasteel.github.io/assets/img/covers/deep-dive-800.webp", "author": { "@id": "https://stevencasteel.github.io/#person" } } },
+          { "@type": "ListItem", "position": 3, "item": { "@type": "VideoGame", "name": "Star Castle", "url": "https://stevencasteel.github.io/star-castle/", "genre": "Vector shooter", "gamePlatform": "Web browser", "image": "https://stevencasteel.github.io/assets/img/covers/star-castle-800.webp", "author": { "@id": "https://stevencasteel.github.io/#person" } } },
+          { "@type": "ListItem", "position": 4, "item": { "@type": "VideoGame", "name": "Silk", "url": "https://stevencasteel.github.io/silk/", "genre": "3D boss fight", "gamePlatform": "Web browser", "image": "https://stevencasteel.github.io/assets/img/covers/silk-800.webp", "author": { "@id": "https://stevencasteel.github.io/#person" } } },
+          { "@type": "ListItem", "position": 5, "item": { "@type": "VideoGame", "name": "Thunklings", "url": "https://stevencasteel.github.io/thunklings/", "genre": "Co-op arena platformer", "gamePlatform": "Web browser", "image": "https://stevencasteel.github.io/assets/img/covers/thunklings-800.webp", "author": { "@id": "https://stevencasteel.github.io/#person" } } },
+          { "@type": "ListItem", "position": 6, "item": { "@type": "VideoGame", "name": "Airborne!", "url": "https://stevencasteel.github.io/airborne/", "genre": "Gun-pit defense", "gamePlatform": "Web browser", "image": "https://stevencasteel.github.io/assets/img/covers/airborne-800.webp", "author": { "@id": "https://stevencasteel.github.io/#person" } } },
+          { "@type": "ListItem", "position": 7, "item": { "@type": "VideoGame", "name": "Barrack", "url": "https://stevencasteel.github.io/barrack/", "genre": "Territory capture", "gamePlatform": "Web browser", "image": "https://stevencasteel.github.io/assets/img/covers/barrack-800.webp", "author": { "@id": "https://stevencasteel.github.io/#person" } } },
+          { "@type": "ListItem", "position": 8, "item": { "@type": "VideoGame", "name": "Boiler King", "url": "https://stevencasteel.github.io/bomberman/", "genre": "Bomb-maze arena", "gamePlatform": "Web browser", "image": "https://stevencasteel.github.io/assets/img/covers/boiler-king-800.webp", "author": { "@id": "https://stevencasteel.github.io/#person" } } },
+          { "@type": "ListItem", "position": 9, "item": { "@type": "VideoGame", "name": "Toy Store Shopping Spree", "url": "https://stevencasteel.github.io/toy-store-shopping-spree/", "genre": "3D exploration", "gamePlatform": "Web browser", "image": "https://stevencasteel.github.io/assets/img/covers/toy-store-800.webp", "author": { "@id": "https://stevencasteel.github.io/#person" } } }
+        ]
       }
-
-      .screen-inner {
-        border-radius: 0;
-        padding: 16px 12px;
-      }
-
-      .gateway-panel {
-        padding: 10px;
-        border-radius: 8px;
-      }
-
-      .led-dot {
-        width: 8px;
-        height: 8px;
-      }
-
-      .gateway-label {
-        font-size: 10px;
-      }
-
-      .gateway-link {
-        font-size: 11px;
-      }
-
-      .title-banner h1 {
-        font-size: 24px;
-      }
-
-      .subtitle-text {
-        font-size: 10px;
-      }
-
-      .system-tag {
-        font-size: 9px;
-        padding: 4px 10px;
-      }
-
-      .btn-container {
-        max-width: none;
-        gap: 12px;
-      }
-
-      .neo-btn-large {
-        padding: 16px;
-        border-radius: 10px;
-      }
-
-      .btn-indicator-light {
-        width: 8px;
-        height: 8px;
-        margin-right: 14px;
-      }
-
-      .btn-main-label {
-        font-size: 14px;
-      }
-
-      .btn-sub-label {
-        font-size: 9px;
-      }
-
-      .cursor-arrow-large {
-        font-size: 14px;
-      }
-
-      .footer-status-bar {
-        font-size: 7px;
-        padding: 0;
-      }
-
-      .footer-center-prompt {
-        display: none;
-      }
-    }
-
-    @media (max-height: 600px) {
-      .title-banner h1 {
-        font-size: 22px;
-      }
-      .neo-btn-large {
-        padding: 10px 16px;
-      }
-    }
-  </style>
+    ]
+  }
+  </script>
 </head>
 <body>
+  <a class="skip-link" href="#shelf">Skip to the game library</a>
 
-  <div class="app-wrapper">
-    <div class="cabinet-outer crt-scanlines crt-flicker">
-      <div class="screen-inner">
-        
-        <!-- Top Status Gateway to www.stevencasteel.com -->
-        <div class="gateway-panel">
-          <div class="gateway-status">
-            <div class="led-dot"></div>
-            <span class="gateway-label">CENTRAL UPLINK</span>
-          </div>
-          <a class="gateway-link" href="https://www.stevencasteel.com" target="_blank">
-            WWW.STEVENCASTEEL.COM ↗
-          </a>
-        </div>
-
-        <!-- Terminal Header -->
-        <div class="title-screen-header">
-          <div class="title-banner">
-            <div class="system-tag">STEVEN CASTEEL // WEB HUB</div>
-            <h1>CENTRAL PORTAL</h1>
-            <p class="subtitle-text">SELECT HOSTED NODE</p>
-          </div>
-        </div>
-
-        <!-- Project Links Selector (styled as Neomorphic Cabinet Buttons) -->
-        <div class="btn-container">
-          
-          <!-- Node 01: BOX BATTLE -->
-          <a class="neo-btn-large" href="/boxbattle/">
-            <div class="btn-indicator-light"></div>
-            <div class="btn-label-group">
-              <span class="btn-main-label">BOX BATTLE</span>
-              <span class="btn-sub-label">PLAY THE RETRO PLATFORMER ARENA ENGINE</span>
-            </div>
-            <span class="cursor-arrow-large">▶</span>
-          </a>
-
-          <!-- Node 02: SILK -->
-          <a class="neo-btn-large color-yellow" href="/silk/">
-            <div class="btn-indicator-light"></div>
-            <div class="btn-label-group">
-              <span class="btn-main-label">SILK</span>
-              <span class="btn-sub-label">LAUNCH THE CANVAS GENERATOR PROTOCOL</span>
-            </div>
-            <span class="cursor-arrow-large">▶</span>
-          </a>
-
-          <!-- Node 03: STEVENCASTEEL.COM PORTFOLIO -->
-          <a class="neo-btn-large color-red" href="https://www.stevencasteel.com" target="_blank">
-            <div class="btn-indicator-light"></div>
-            <div class="btn-label-group">
-              <span class="btn-main-label">MAIN PORTFOLIO</span>
-              <span class="btn-sub-label">ACCESS FULL CREATIVE AND TECHNICAL ARCHIVE</span>
-            </div>
-            <span class="cursor-arrow-large">▶</span>
-          </a>
-
-        </div>
-
-        <!-- Cabinet Footer -->
-        <div class="title-screen-footer">
-          <div class="footer-deco-line"></div>
-          <div class="footer-status-bar">
-            <span>UPLINK: ONLINE</span>
-            <span class="footer-center-prompt">HOVER NODE TO ENGAGE LED INDICATORS</span>
-            <span>SYSTEM: V1.0.0</span>
-          </div>
-        </div>
-
-      </div>
+  <!-- Boot sequence overlay (first visit per session; skipped under reduced motion). Driven by assets/js/boot.js -->
+  <div class="boot" data-boot hidden aria-hidden="true">
+    <div class="boot__panel">
+      <p class="boot__brand">STEVEN CASTEEL <span>// ARCADE OS</span></p>
+      <ol class="boot__log" data-boot-log></ol>
+      <div class="boot__meter"><span class="boot__meter-fill" data-boot-meter></span></div>
+      <p class="boot__skip">Press any key to skip</p>
     </div>
   </div>
 
+  <!-- Ambient signal field (decorative). Driven by assets/js/field.js -->
+  <canvas class="field" data-field aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Steven Casteel Arcade, home">
+      <img class="brand__mark" src="/assets/img/mark.svg" alt="" width="36" height="36">
+      <span class="brand__text">
+        <span class="brand__name">Steven Casteel</span>
+        <span class="brand__tag">Arcade // Web hub</span>
+      </span>
+    </a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#shelf"><span class="topnav__num">01</span> Library</a>
+      <a href="#index"><span class="topnav__num">02</span> Index</a>
+      <a href="#studio"><span class="topnav__num">03</span> Studio</a>
+      <a href="#about"><span class="topnav__num">04</span> About</a>
+    </nav>
+    <div class="topbar__tools">
+      <span class="status-pill" title="Local time"><span class="led" aria-hidden="true"></span><span class="status-pill__label">Online</span> <time data-clock>--:--</time></span>
+      <button class="sfx-toggle" type="button" data-sfx-toggle aria-pressed="false">
+        <span class="led" aria-hidden="true"></span>
+        <span>SFX</span> <span class="sfx-toggle__state" data-sfx-label>Off</span>
+      </button>
+      <a class="btn btn--ghost btn--portfolio" href="https://www.stevencasteel.com">Portfolio <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 01 — STAGE: the selected title takes over the screen -->
+    <section class="stage" id="library" data-stage aria-labelledby="stage-title">
+      <div class="stage__art" aria-hidden="true">
+        <img class="stage__img is-active" data-stage-img src="/assets/img/covers/box-battle-1600.webp" alt="" width="1600" height="1000" fetchpriority="high" decoding="async">
+        <img class="stage__img" data-stage-img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="1600" height="1000" decoding="async">
+        <div class="stage__scrim"></div>
+      </div>
+
+      <div class="stage__content">
+        <h1 class="stage__intro">Browser games &amp; experiments by <strong>Steven Casteel</strong></h1>
+        <p class="stage__kicker">
+          <span class="led led--accent" aria-hidden="true"></span>
+          <span>Now selected</span>
+          <span class="stage__count"><span data-stage-index>01</span> / 09</span>
+          <span class="stage__note" data-stage-note hidden></span>
+        </p>
+        <h2 class="stage__title" id="stage-title" data-stage-title>Box Battle</h2>
+        <p class="stage__pitch" data-stage-pitch>A precision-traversal gauntlet of boss fights against a synthetic combat director. One room. No rules. Only signal.</p>
+        <dl class="stage__meta" data-stage-meta>
+          <div class="stage__meta-item"><dt>Genre</dt><dd data-meta="genre">Action platformer</dd></div>
+          <div class="stage__meta-item"><dt>Input</dt><dd data-meta="inputs">Keyboard · Gamepad · Touch</dd></div>
+          <div class="stage__meta-item"><dt>Built with</dt><dd data-meta="stack">React · Canvas · Web Audio</dd></div>
+          <div class="stage__meta-item"><dt>Updated</dt><dd data-meta="updated">Dec 2026</dd></div>
+        </dl>
+        <div class="stage__actions">
+          <a class="btn btn--play" data-stage-play href="/boxbattle/" aria-label="Play Box Battle">
+            <svg class="btn__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
+            <span>Play now</span>
+            <kbd class="btn__kbd">Enter</kbd>
+          </a>
+          <a class="btn btn--ghost" data-stage-source href="https://github.com/stevencasteel/boxbattle" aria-label="Box Battle source code on GitHub">
+            <svg class="btn__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 4 1.5 8l4 4M10.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Source</span>
+          </a>
+        </div>
+        <div class="stage__attract" data-attract aria-hidden="true"><span class="stage__attract-bar"></span><span class="stage__attract-label">Attract mode</span></div>
+      </div>
+
+      <!-- The shelf: every title as a cartridge. Hover/focus selects; click/Enter plays. -->
+      <div class="shelf" id="shelf" tabindex="-1" aria-labelledby="shelf-label">
+        <div class="shelf__head">
+          <h2 class="label shelf__label" id="shelf-label"><span class="label__num">01</span> Library <span class="shelf__count">9 titles</span></h2>
+          <p class="shelf__hint" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd> Browse <kbd>Enter</kbd> Play</p>
+          <div class="shelf__nav">
+            <button class="shelf__arrow" type="button" data-shelf-prev aria-label="Previous titles">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="shelf__arrow" type="button" data-shelf-next aria-label="Next titles">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <ul class="shelf__track" data-shelf>
+          <li class="shelf__item">
+            <a class="tile is-selected" data-tile aria-current="true" href="/boxbattle/" style="--tile-accent:#22c55e"
+               data-slug="box-battle" data-title="Box Battle" data-accent="#22c55e"
+               data-pitch="A precision-traversal gauntlet of boss fights against a synthetic combat director. One room. No rules. Only signal."
+               data-genre="Action platformer" data-inputs="Keyboard · Gamepad · Touch" data-stack="React · Canvas · Web Audio"
+               data-updated="Dec 2026" data-note="" data-source="https://github.com/stevencasteel/boxbattle"
+               data-hero="/assets/img/covers/box-battle-1600.webp">
+              <img class="tile__img" src="/assets/img/covers/box-battle-800.webp" alt="" width="800" height="500" decoding="async">
+              <span class="tile__num" aria-hidden="true">01</span>
+              <span class="tile__led" aria-hidden="true"></span>
+              <span class="tile__body"><span class="tile__title">Box Battle</span><span class="tile__genre">Action platformer</span></span>
+            </a>
+          </li>
+          <li class="shelf__item">
+            <a class="tile" data-tile href="/bubble-trouble/" style="--tile-accent:#4fc3ff"
+               data-slug="deep-dive" data-title="Clawd's Deep Dive" data-accent="#4fc3ff"
+               data-pitch="Shove bubbles, squish fish and chain combos through four ocean biomes in a push-and-crush maze arcade."
+               data-genre="Maze arcade" data-inputs="Keyboard · Gamepad · Touch" data-stack="PixiJS · TypeScript"
+               data-updated="Dec 2026" data-note="Unofficial fan game" data-source="https://github.com/stevencasteel/bubble-trouble"
+               data-hero="/assets/img/covers/deep-dive-1600.webp">
+              <img class="tile__img" src="/assets/img/covers/deep-dive-800.webp" alt="" width="800" height="500" decoding="async">
+              <span class="tile__num" aria-hidden="true">02</span>
+              <span class="tile__led" aria-hidden="true"></span>
+              <span class="tile__body"><span class="tile__title">Clawd's Deep Dive</span><span class="tile__genre">Maze arcade</span></span>
+            </a>
+          </li>
+          <li class="shelf__item">
+            <a class="tile" data-tile href="/star-castle/" style="--tile-accent:#ffc23d"
+               data-slug="star-castle" data-title="Star Castle" data-accent="#ffc23d"
+               data-pitch="Breach rotating shield rings, dodge space-warping phase blobs and counter-shot the cannon to destroy the core."
+               data-genre="Vector shooter" data-inputs="Keyboard" data-stack="Canvas 2D · Zero dependencies"
+               data-updated="Dec 2026" data-note="Arcade remake" data-source="https://github.com/stevencasteel/star-castle"
+               data-hero="/assets/img/covers/star-castle-1600.webp">
+              <img class="tile__img" src="/assets/img/covers/star-castle-800.webp" alt="" width="800" height="500" decoding="async">
+              <span class="tile__num" aria-hidden="true">03</span>
+              <span class="tile__led" aria-hidden="true"></span>
+              <span class="tile__body"><span class="tile__title">Star Castle</span><span class="tile__genre">Vector shooter</span></span>
+            </a>
+          </li>
+          <li class="shelf__item">
+            <a class="tile" data-tile href="/silk/" style="--tile-accent:#7c7dff"
+               data-slug="silk" data-title="Silk" data-accent="#7c7dff"
+               data-pitch="Swing on a tether through a collapsing elevator shaft and take down the Weaver. The tension on your line is your only weapon."
+               data-genre="3D boss fight" data-inputs="Keyboard · Gamepad" data-stack="Babylon.js · Havok physics"
+               data-updated="Jun 2026" data-note="Token Game Jam 1" data-source="https://github.com/stevencasteel/silk"
+               data-hero="/assets/img/covers/silk-1600.webp">
+              <img class="tile__img" src="/assets/img/covers/silk-800.webp" alt="" width="800" height="500" decoding="async">
+              <span class="tile__num" aria-hidden="true">04</span>
+              <span class="tile__led" aria-hidden="true"></span>
+              <span class="tile__body"><span class="tile__title">Silk</span><span class="tile__genre">3D boss fight</span></span>
+            </a>
+          </li>
+          <li class="shelf__item">
+            <a class="tile" data-tile href="/thunklings/" style="--tile-accent:#c77dff"
+               data-slug="thunklings" data-title="Thunklings" data-accent="#c77dff"
+               data-pitch="Bonk critters from below, kick them off the ledge and topple the Hollow King, solo or with a friend."
+               data-genre="Co-op arena platformer" data-inputs="Keyboard (2P) · Gamepad" data-stack="Canvas · Painted sprites"
+               data-updated="Dec 2026" data-note="1–2 players" data-source="https://github.com/stevencasteel/thunklings"
+               data-hero="/assets/img/covers/thunklings-1600.webp">
+              <img class="tile__img" src="/assets/img/covers/thunklings-800.webp" alt="" width="800" height="500" loading="lazy" decoding="async">
+              <span class="tile__num" aria-hidden="true">05</span>
+              <span class="tile__led" aria-hidden="true"></span>
+              <span class="tile__body"><span class="tile__title">Thunklings</span><span class="tile__genre">Co-op platformer</span></span>
+            </a>
+          </li>
+          <li class="shelf__item">
+            <a class="tile" data-tile href="/airborne/" style="--tile-accent:#ff8a3c"
+               data-slug="airborne" data-title="Airborne!" data-accent="#ff8a3c"
+               data-pitch="Man the gun pit and hold the ridge for six minutes until relief arrives. No score, no menu, no second chances."
+               data-genre="Gun-pit defense" data-inputs="Mouse · Keyboard" data-stack="TypeScript · Canvas"
+               data-updated="Dec 2026" data-note="After the 1984 Mac classic" data-source="https://github.com/stevencasteel/airborne"
+               data-hero="/assets/img/covers/airborne-1600.webp">
+              <img class="tile__img" src="/assets/img/covers/airborne-800.webp" alt="" width="800" height="500" loading="lazy" decoding="async">
+              <span class="tile__num" aria-hidden="true">06</span>
+              <span class="tile__led" aria-hidden="true"></span>
+              <span class="tile__body"><span class="tile__title">Airborne!</span><span class="tile__genre">Gun-pit defense</span></span>
+            </a>
+          </li>
+          <li class="shelf__item">
+            <a class="tile" data-tile href="/barrack/" style="--tile-accent:#ff4fa8"
+               data-slug="barrack" data-title="Barrack" data-accent="#ff4fa8"
+               data-pitch="Fire walls to seal the field, trap the swarm and crush the warden. Claim 80% of the field across nine stages."
+               data-genre="Territory capture" data-inputs="Mouse · Keyboard" data-stack="Canvas · Web Audio"
+               data-updated="Dec 2026" data-note="After the 1996 Mac shareware" data-source="https://github.com/stevencasteel/barrack"
+               data-hero="/assets/img/covers/barrack-1600.webp">
+              <img class="tile__img" src="/assets/img/covers/barrack-800.webp" alt="" width="800" height="500" loading="lazy" decoding="async">
+              <span class="tile__num" aria-hidden="true">07</span>
+              <span class="tile__led" aria-hidden="true"></span>
+              <span class="tile__body"><span class="tile__title">Barrack</span><span class="tile__genre">Territory capture</span></span>
+            </a>
+          </li>
+          <li class="shelf__item">
+            <a class="tile" data-tile href="/bomberman/" style="--tile-accent:#ff4d3d"
+               data-slug="boiler-king" data-title="Boiler King" data-accent="#ff4d3d"
+               data-pitch="Blast through a two-stage bomb maze, outlast the rival bombers and bring down the Boiler King."
+               data-genre="Bomb-maze arena" data-inputs="Keyboard" data-stack="TypeScript · Vite"
+               data-updated="Dec 2026" data-note="" data-source="https://github.com/stevencasteel/bomberman"
+               data-hero="/assets/img/covers/boiler-king-1600.webp">
+              <img class="tile__img" src="/assets/img/covers/boiler-king-800.webp" alt="" width="800" height="500" loading="lazy" decoding="async">
+              <span class="tile__num" aria-hidden="true">08</span>
+              <span class="tile__led" aria-hidden="true"></span>
+              <span class="tile__body"><span class="tile__title">Boiler King</span><span class="tile__genre">Bomb-maze arena</span></span>
+            </a>
+          </li>
+          <li class="shelf__item">
+            <a class="tile" data-tile href="/toy-store-shopping-spree/" style="--tile-accent:#5eead4"
+               data-slug="toy-store" data-title="Toy Store Shopping Spree" data-accent="#5eead4"
+               data-pitch="Push a cart down the aisles of a first-person 3D toy store and fill it with loot."
+               data-genre="3D exploration" data-inputs="Keyboard · Mouse" data-stack="Three.js · Vite"
+               data-updated="Sep 2026" data-note="Vertical slice" data-source="https://github.com/stevencasteel/toy-store-shopping-spree"
+               data-hero="/assets/img/covers/toy-store-1600.webp">
+              <img class="tile__img" src="/assets/img/covers/toy-store-800.webp" alt="" width="800" height="500" loading="lazy" decoding="async">
+              <span class="tile__num" aria-hidden="true">09</span>
+              <span class="tile__led" aria-hidden="true"></span>
+              <span class="tile__body"><span class="tile__title">Toy Store Shopping Spree</span><span class="tile__genre">3D exploration</span></span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 02 — INDEX: every title at a glance (works without JavaScript) -->
+    <section class="index section" id="index" aria-labelledby="index-title">
+      <header class="section__head">
+        <p class="section__num" aria-hidden="true">02</p>
+        <h2 class="section__title" id="index-title">Index</h2>
+        <p class="section__desc">Every title at a glance. All free, all in the browser, nothing to install.</p>
+      </header>
+      <div class="index__wrap">
+        <table class="index-table">
+          <caption class="sr-only">All games, with genre, input, technology and last update</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="index-table__num">No.</th>
+              <th scope="col">Title</th>
+              <th scope="col">Genre</th>
+              <th scope="col">Input</th>
+              <th scope="col">Built with</th>
+              <th scope="col">Updated</th>
+              <th scope="col"><span class="sr-only">Links</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="--row-accent:#22c55e">
+              <td class="index-table__num">01</td>
+              <th scope="row"><a class="index-table__title" href="/boxbattle/">Box Battle</a><span class="index-table__pitch">Precision-traversal boss gauntlet. One room. No rules. Only signal.</span></th>
+              <td data-label="Genre">Action platformer</td>
+              <td data-label="Input">Keyboard, gamepad, touch</td>
+              <td data-label="Built with">React, Canvas, Web Audio</td>
+              <td data-label="Updated"><time datetime="2026-12">Dec 2026</time></td>
+              <td class="index-table__links"><a class="btn btn--sm btn--play-sm" href="/boxbattle/" aria-label="Play Box Battle">Play</a> <a class="btn btn--sm btn--ghost" href="https://github.com/stevencasteel/boxbattle" aria-label="Box Battle source">Source</a></td>
+            </tr>
+            <tr style="--row-accent:#4fc3ff">
+              <td class="index-table__num">02</td>
+              <th scope="row"><a class="index-table__title" href="/bubble-trouble/">Clawd's Deep Dive</a><span class="index-table__pitch">Push-and-crush maze arcade across four ocean biomes. Unofficial fan game.</span></th>
+              <td data-label="Genre">Maze arcade</td>
+              <td data-label="Input">Keyboard, gamepad, touch</td>
+              <td data-label="Built with">PixiJS, TypeScript</td>
+              <td data-label="Updated"><time datetime="2026-12">Dec 2026</time></td>
+              <td class="index-table__links"><a class="btn btn--sm btn--play-sm" href="/bubble-trouble/" aria-label="Play Clawd's Deep Dive">Play</a> <a class="btn btn--sm btn--ghost" href="https://github.com/stevencasteel/bubble-trouble" aria-label="Clawd's Deep Dive source">Source</a></td>
+            </tr>
+            <tr style="--row-accent:#ffc23d">
+              <td class="index-table__num">03</td>
+              <th scope="row"><a class="index-table__title" href="/star-castle/">Star Castle</a><span class="index-table__pitch">Neon vector remake: breach the shield rings, destroy the core.</span></th>
+              <td data-label="Genre">Vector shooter</td>
+              <td data-label="Input">Keyboard</td>
+              <td data-label="Built with">Canvas 2D, zero dependencies</td>
+              <td data-label="Updated"><time datetime="2026-12">Dec 2026</time></td>
+              <td class="index-table__links"><a class="btn btn--sm btn--play-sm" href="/star-castle/" aria-label="Play Star Castle">Play</a> <a class="btn btn--sm btn--ghost" href="https://github.com/stevencasteel/star-castle" aria-label="Star Castle source">Source</a></td>
+            </tr>
+            <tr style="--row-accent:#7c7dff">
+              <td class="index-table__num">04</td>
+              <th scope="row"><a class="index-table__title" href="/silk/">Silk</a><span class="index-table__pitch">Tether-swing boss fight against the Weaver. Made for Token Game Jam 1.</span></th>
+              <td data-label="Genre">3D boss fight</td>
+              <td data-label="Input">Keyboard, gamepad</td>
+              <td data-label="Built with">Babylon.js, Havok physics</td>
+              <td data-label="Updated"><time datetime="2026-06">Jun 2026</time></td>
+              <td class="index-table__links"><a class="btn btn--sm btn--play-sm" href="/silk/" aria-label="Play Silk">Play</a> <a class="btn btn--sm btn--ghost" href="https://github.com/stevencasteel/silk" aria-label="Silk source">Source</a></td>
+            </tr>
+            <tr style="--row-accent:#c77dff">
+              <td class="index-table__num">05</td>
+              <th scope="row"><a class="index-table__title" href="/thunklings/">Thunklings</a><span class="index-table__pitch">Bonk-from-below arena platformer for one or two players.</span></th>
+              <td data-label="Genre">Co-op arena platformer</td>
+              <td data-label="Input">Keyboard (2P), gamepad</td>
+              <td data-label="Built with">Canvas, painted sprites</td>
+              <td data-label="Updated"><time datetime="2026-12">Dec 2026</time></td>
+              <td class="index-table__links"><a class="btn btn--sm btn--play-sm" href="/thunklings/" aria-label="Play Thunklings">Play</a> <a class="btn btn--sm btn--ghost" href="https://github.com/stevencasteel/thunklings" aria-label="Thunklings source">Source</a></td>
+            </tr>
+            <tr style="--row-accent:#ff8a3c">
+              <td class="index-table__num">06</td>
+              <th scope="row"><a class="index-table__title" href="/airborne/">Airborne!</a><span class="index-table__pitch">Six-minute gun-pit defense after the 1984 Mac classic.</span></th>
+              <td data-label="Genre">Gun-pit defense</td>
+              <td data-label="Input">Mouse, keyboard</td>
+              <td data-label="Built with">TypeScript, Canvas</td>
+              <td data-label="Updated"><time datetime="2026-12">Dec 2026</time></td>
+              <td class="index-table__links"><a class="btn btn--sm btn--play-sm" href="/airborne/" aria-label="Play Airborne!">Play</a> <a class="btn btn--sm btn--ghost" href="https://github.com/stevencasteel/airborne" aria-label="Airborne! source">Source</a></td>
+            </tr>
+            <tr style="--row-accent:#ff4fa8">
+              <td class="index-table__num">07</td>
+              <th scope="row"><a class="index-table__title" href="/barrack/">Barrack</a><span class="index-table__pitch">Wall-building territory capture after the 1996 Mac shareware.</span></th>
+              <td data-label="Genre">Territory capture</td>
+              <td data-label="Input">Mouse, keyboard</td>
+              <td data-label="Built with">Canvas, Web Audio</td>
+              <td data-label="Updated"><time datetime="2026-12">Dec 2026</time></td>
+              <td class="index-table__links"><a class="btn btn--sm btn--play-sm" href="/barrack/" aria-label="Play Barrack">Play</a> <a class="btn btn--sm btn--ghost" href="https://github.com/stevencasteel/barrack" aria-label="Barrack source">Source</a></td>
+            </tr>
+            <tr style="--row-accent:#ff4d3d">
+              <td class="index-table__num">08</td>
+              <th scope="row"><a class="index-table__title" href="/bomberman/">Boiler King</a><span class="index-table__pitch">Two-stage bomb-maze arena against rival bombers and a boss.</span></th>
+              <td data-label="Genre">Bomb-maze arena</td>
+              <td data-label="Input">Keyboard</td>
+              <td data-label="Built with">TypeScript, Vite</td>
+              <td data-label="Updated"><time datetime="2026-12">Dec 2026</time></td>
+              <td class="index-table__links"><a class="btn btn--sm btn--play-sm" href="/bomberman/" aria-label="Play Boiler King">Play</a> <a class="btn btn--sm btn--ghost" href="https://github.com/stevencasteel/bomberman" aria-label="Boiler King source">Source</a></td>
+            </tr>
+            <tr style="--row-accent:#5eead4">
+              <td class="index-table__num">09</td>
+              <th scope="row"><a class="index-table__title" href="/toy-store-shopping-spree/">Toy Store Shopping Spree</a><span class="index-table__pitch">First-person 3D vertical slice: push a cart, grab the toys.</span></th>
+              <td data-label="Genre">3D exploration</td>
+              <td data-label="Input">Keyboard, mouse</td>
+              <td data-label="Built with">Three.js, Vite</td>
+              <td data-label="Updated"><time datetime="2026-09">Sep 2026</time></td>
+              <td class="index-table__links"><a class="btn btn--sm btn--play-sm" href="/toy-store-shopping-spree/" aria-label="Play Toy Store Shopping Spree">Play</a> <a class="btn btn--sm btn--ghost" href="https://github.com/stevencasteel/toy-store-shopping-spree" aria-label="Toy Store Shopping Spree source">Source</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 03 — STUDIO -->
+    <section class="studio section" id="studio" aria-labelledby="studio-title">
+      <header class="section__head">
+        <p class="section__num" aria-hidden="true">03</p>
+        <h2 class="section__title" id="studio-title">Studio</h2>
+        <p class="section__desc">Technomancy Tavern: an indie game studio where code is the spellbook and AI is the familiar.</p>
+      </header>
+      <div class="studio__grid">
+        <article class="card card--feature" style="--card-accent:#3ef2ff">
+          <img class="card__img" src="/assets/img/covers/technomancy-tavern-800.webp" alt="Technomancy Tavern pixel-art banner: the wizard Mancy at the bar" width="800" height="500" loading="lazy" decoding="async">
+          <div class="card__body">
+            <p class="card__kicker">Studio</p>
+            <h3 class="card__title">Technomancy Tavern</h3>
+            <p class="card__text">Pull up a stool. The studio's home for releases, devlogs and the first game that's brewing.</p>
+            <a class="btn btn--ghost card__cta" href="https://technomancytavern.com">Visit technomancytavern.com <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+        <article class="card" style="--card-accent:#ffa86b">
+          <img class="card__img" src="/assets/img/covers/midimancy-800.webp" alt="MIDImancy workstation with a piano roll and lead cartridges" width="800" height="500" loading="lazy" decoding="async">
+          <div class="card__body">
+            <p class="card__kicker">Music tool</p>
+            <h3 class="card__title">MIDImancy</h3>
+            <p class="card__text">A one-file browser synth workstation. Play a seven-part arrangement, swap ten lead cartridges and edit notes on a piano roll.</p>
+            <a class="btn btn--ghost card__cta" href="https://tmtvrn.github.io/MIDImancy/">Open MIDImancy <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+        <article class="card" style="--card-accent:#c8f04a">
+          <img class="card__img" src="/assets/img/covers/snot-shot-800.webp" alt="Snot Shot gameplay: a slime hero dashing between viruses on a pink arena" width="800" height="500" loading="lazy" decoding="async">
+          <div class="card__body">
+            <p class="card__kicker">Game jam · 2026 Epic AI MegaJam</p>
+            <h3 class="card__title">Snot Shot</h3>
+            <p class="card__text">Hold, release, dash. Knock every virus into the nostril before it spits back.</p>
+            <p class="card__links"><a class="btn btn--ghost card__cta" href="https://tmtvrn.github.io/snot-shot-web/play/">Play Snot Shot <span aria-hidden="true">↗</span></a> <a class="card__link" href="https://tmtvrn.github.io/snot-shot-web/devlog/">Devlog</a></p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 04 — ABOUT -->
+    <section class="about section" id="about" aria-labelledby="about-title">
+      <header class="section__head">
+        <p class="section__num" aria-hidden="true">04</p>
+        <h2 class="section__title" id="about-title">About</h2>
+      </header>
+      <div class="about__grid">
+        <div class="about__bio">
+          <p class="about__lead">Steven Casteel is a digital media generalist and creative director of AI.</p>
+          <p>This is his arcade: small, complete games built for the browser, many of them love letters to classic Mac and arcade titles. Every one is free and runs without an install. Pick a cartridge, press play.</p>
+          <p>He also wrote <a href="https://archive.org/details/anime-according-to-ai-zip"><cite>Anime According to AI</cite></a>, published as an ebook, a print book and an audiobook.</p>
+        </div>
+        <nav class="about__links" aria-label="Elsewhere">
+          <h3 class="label">Elsewhere</h3>
+          <ul class="linklist">
+            <li><a class="linklist__item" href="https://www.stevencasteel.com"><span class="linklist__name">stevencasteel.com</span><span class="linklist__desc">Main portfolio and archive</span><span class="linklist__arrow" aria-hidden="true">↗</span></a></li>
+            <li><a class="linklist__item" href="https://github.com/stevencasteel"><span class="linklist__name">GitHub</span><span class="linklist__desc">Source for everything here</span><span class="linklist__arrow" aria-hidden="true">↗</span></a></li>
+            <li><a class="linklist__item" href="https://stevencasteel.itch.io"><span class="linklist__name">itch.io</span><span class="linklist__desc">Jam builds and downloads</span><span class="linklist__arrow" aria-hidden="true">↗</span></a></li>
+            <li><a class="linklist__item" href="/one-file-website/"><span class="linklist__name">One-File Website</span><span class="linklist__desc">A single-file portfolio template</span><span class="linklist__arrow" aria-hidden="true">→</span></a></li>
+          </ul>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__bar">
+      <span class="footer__item"><span class="led" aria-hidden="true"></span> Uplink online</span>
+      <span class="footer__item">09 titles · 03 studio projects</span>
+      <span class="footer__item footer__item--hint" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd> browse · <kbd>Enter</kbd> play</span>
+      <span class="footer__item">© 2026 Steven Casteel</span>
+      <a class="footer__top" href="#main">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
 </body>
 </html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Signal lost (404) — Steven Casteel</title>
+  <meta name="description" content="This page doesn't exist. Head back to Steven Casteel's arcade of browser games.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#07080b">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/big-shoulders-display-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/jetbrains-mono-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/fx.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <script type="module" src="/assets/js/main.js"></script>
+</head>
+<body class="page-404">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Static/noise mode of the signal field (decorative) -->
+  <canvas class="field" data-field="static" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Steven Casteel Arcade, home">
+      <img class="brand__mark" src="/assets/img/mark.svg" alt="" width="36" height="36">
+      <span class="brand__text">
+        <span class="brand__name">Steven Casteel</span>
+        <span class="brand__tag">Arcade // Web hub</span>
+      </span>
+    </a>
+    <div class="topbar__tools">
+      <span class="status-pill status-pill--alert"><span class="led led--red" aria-hidden="true"></span><span class="status-pill__label">No signal</span></span>
+      <a class="btn btn--ghost btn--portfolio" href="https://www.stevencasteel.com">Portfolio <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main" class="lost">
+    <div class="lost__screen">
+      <p class="lost__code" aria-hidden="true" data-glitch="404">404</p>
+      <h1 class="lost__title">Signal lost</h1>
+      <p class="lost__text">No cartridge in this slot. The page at <code class="lost__path" data-lost-path>this address</code> doesn't exist or has moved.</p>
+      <div class="lost__actions">
+        <a class="btn btn--play" href="/">
+          <svg class="btn__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Back to the library</span>
+        </a>
+        <a class="btn btn--ghost" href="https://www.stevencasteel.com">Main portfolio <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+
+    <nav class="lost__suggest" aria-labelledby="suggest-title">
+      <h2 class="label" id="suggest-title">Try one of these instead</h2>
+      <ul class="lost__list">
+        <li><a href="/boxbattle/" style="--tile-accent:#22c55e"><span class="lost__num">01</span> Box Battle</a></li>
+        <li><a href="/bubble-trouble/" style="--tile-accent:#4fc3ff"><span class="lost__num">02</span> Clawd's Deep Dive</a></li>
+        <li><a href="/star-castle/" style="--tile-accent:#ffc23d"><span class="lost__num">03</span> Star Castle</a></li>
+        <li><a href="/silk/" style="--tile-accent:#7c7dff"><span class="lost__num">04</span> Silk</a></li>
+        <li><a href="/thunklings/" style="--tile-accent:#c77dff"><span class="lost__num">05</span> Thunklings</a></li>
+        <li><a href="/airborne/" style="--tile-accent:#ff8a3c"><span class="lost__num">06</span> Airborne!</a></li>
+        <li><a href="/barrack/" style="--tile-accent:#ff4fa8"><span class="lost__num">07</span> Barrack</a></li>
+        <li><a href="/bomberman/" style="--tile-accent:#ff4d3d"><span class="lost__num">08</span> Boiler King</a></li>
+        <li><a href="/toy-store-shopping-spree/" style="--tile-accent:#5eead4"><span class="lost__num">09</span> Toy Store Shopping Spree</a></li>
+      </ul>
+    </nav>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__bar">
+      <span class="footer__item"><span class="led led--red" aria-hidden="true"></span> Error 404</span>
+      <span class="footer__item">© 2026 Steven Casteel</span>
+      <a class="footer__top" href="/">Home <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var el = document.querySelector('[data-lost-path]');
+      if (el) el.textContent = location.pathname.replace(/\?.*$/, '');
+    })();
+  </script>
+</body>
+</html>

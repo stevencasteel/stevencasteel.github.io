@@ -1,0 +1,3 @@
+node_modules/
+qa/rounds/*/x_*.png
+.DS_Store

@@ -1,0 +1,458 @@
+{
+  "round": "round-0-baseline",
+  "capturedAt": "2026-12-15T02:27:03.937Z",
+  "commit": "fbfbc6a",
+  "qaBridge": false,
+  "errors": {
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "failedRequests": 0,
+    "details": []
+  },
+  "scenarios": {
+    "00_desktop_1440_initial": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "url": "/?qa=1",
+      "qaState": null
+    },
+    "01_desktop_keyboard_select": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "url": "/?qa=1",
+      "qaState": null
+    },
+    "02_desktop_index": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "url": "/?qa=1",
+      "qaState": null
+    },
+    "03_desktop_boot_sequence": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "url": "/?qa=1",
+      "qaState": null,
+      "note": "Captured mid power-on/boot sequence (t≈0.7s of simulated time)."
+    },
+    "04_mobile_390_top": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "url": "/?qa=1",
+      "qaState": null
+    },
+    "05_mobile_390_library": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "url": "/?qa=1",
+      "qaState": null
+    },
+    "06_404_page": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "url": "/does-not-exist/?qa=1",
+      "qaState": null,
+      "httpStatus": 404
+    }
+  },
+  "layout": {
+    "desktop1440": {
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "docHeight": 900,
+      "smallTextCount": 8,
+      "smallTextSamples": [
+        {
+          "text": "CENTRAL UPLINK",
+          "px": 9.9
+        },
+        {
+          "text": "STEVEN CASTEEL // WEB HUB",
+          "px": 9.9
+        },
+        {
+          "text": "PLAY THE RETRO PLATFORMER ARENA ENGINE",
+          "px": 9
+        },
+        {
+          "text": "LAUNCH THE CANVAS GENERATOR PROTOCOL",
+          "px": 9
+        },
+        {
+          "text": "ACCESS FULL CREATIVE AND TECHNICAL ARCHI",
+          "px": 9
+        },
+        {
+          "text": "UPLINK: ONLINE",
+          "px": 8.1
+        }
+      ],
+      "interactiveCount": 4,
+      "smallTapTargetCount": 1,
+      "smallTapTargetSamples": [
+        {
+          "tag": "a",
+          "text": "WWW.STEVENCASTEEL.COM ↗",
+          "w": 202,
+          "h": 15
+        }
+      ],
+      "brokenImages": []
+    },
+    "mobile390": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "docHeight": 844,
+      "smallTextCount": 8,
+      "smallTextSamples": [
+        {
+          "text": "CENTRAL UPLINK",
+          "px": 10
+        },
+        {
+          "text": "STEVEN CASTEEL // WEB HUB",
+          "px": 9
+        },
+        {
+          "text": "SELECT HOSTED NODE",
+          "px": 10
+        },
+        {
+          "text": "PLAY THE RETRO PLATFORMER ARENA ENGINE",
+          "px": 9
+        },
+        {
+          "text": "LAUNCH THE CANVAS GENERATOR PROTOCOL",
+          "px": 9
+        },
+        {
+          "text": "ACCESS FULL CREATIVE AND TECHNICAL ARCHI",
+          "px": 9
+        }
+      ],
+      "interactiveCount": 4,
+      "smallTapTargetCount": 1,
+      "smallTapTargetSamples": [
+        {
+          "tag": "a",
+          "text": "WWW.STEVENCASTEEL.COM ↗",
+          "w": 190,
+          "h": 14
+        }
+      ],
+      "brokenImages": []
+    },
+    "tablet768": {
+      "overflowX": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "docHeight": 1024,
+      "smallTextCount": 10,
+      "smallTextSamples": [
+        {
+          "text": "CENTRAL UPLINK",
+          "px": 8.448
+        },
+        {
+          "text": "WWW.STEVENCASTEEL.COM ↗",
+          "px": 9.984
+        },
+        {
+          "text": "STEVEN CASTEEL // WEB HUB",
+          "px": 8.448
+        },
+        {
+          "text": "SELECT HOSTED NODE",
+          "px": 9.6
+        },
+        {
+          "text": "PLAY THE RETRO PLATFORMER ARENA ENGINE",
+          "px": 7.68
+        },
+        {
+          "text": "LAUNCH THE CANVAS GENERATOR PROTOCOL",
+          "px": 7.68
+        }
+      ],
+      "interactiveCount": 4,
+      "smallTapTargetCount": 1,
+      "smallTapTargetSamples": [
+        {
+          "tag": "a",
+          "text": "WWW.STEVENCASTEEL.COM ↗",
+          "w": 172,
+          "h": 12
+        }
+      ],
+      "brokenImages": []
+    },
+    "wide1920": {
+      "overflowX": false,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "docHeight": 1080,
+      "smallTextCount": 6,
+      "smallTextSamples": [
+        {
+          "text": "PLAY THE RETRO PLATFORMER ARENA ENGINE",
+          "px": 10.8
+        },
+        {
+          "text": "LAUNCH THE CANVAS GENERATOR PROTOCOL",
+          "px": 10.8
+        },
+        {
+          "text": "ACCESS FULL CREATIVE AND TECHNICAL ARCHI",
+          "px": 10.8
+        },
+        {
+          "text": "UPLINK: ONLINE",
+          "px": 9.72
+        },
+        {
+          "text": "HOVER NODE TO ENGAGE LED INDICATORS",
+          "px": 9.72
+        },
+        {
+          "text": "SYSTEM: V1.0.0",
+          "px": 9.72
+        }
+      ],
+      "interactiveCount": 4,
+      "smallTapTargetCount": 1,
+      "smallTapTargetSamples": [
+        {
+          "tag": "a",
+          "text": "WWW.STEVENCASTEEL.COM ↗",
+          "w": 242,
+          "h": 17
+        }
+      ],
+      "brokenImages": []
+    },
+    "laptop1280x720": {
+      "overflowX": false,
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "docHeight": 720,
+      "smallTextCount": 10,
+      "smallTextSamples": [
+        {
+          "text": "CENTRAL UPLINK",
+          "px": 7.92
+        },
+        {
+          "text": "WWW.STEVENCASTEEL.COM ↗",
+          "px": 9.36
+        },
+        {
+          "text": "STEVEN CASTEEL // WEB HUB",
+          "px": 7.92
+        },
+        {
+          "text": "SELECT HOSTED NODE",
+          "px": 9
+        },
+        {
+          "text": "PLAY THE RETRO PLATFORMER ARENA ENGINE",
+          "px": 7.2
+        },
+        {
+          "text": "LAUNCH THE CANVAS GENERATOR PROTOCOL",
+          "px": 7.2
+        }
+      ],
+      "interactiveCount": 4,
+      "smallTapTargetCount": 1,
+      "smallTapTargetSamples": [
+        {
+          "tag": "a",
+          "text": "WWW.STEVENCASTEEL.COM ↗",
+          "w": 161,
+          "h": 12
+        }
+      ],
+      "brokenImages": []
+    },
+    "page404": {
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "docHeight": 900,
+      "smallTextCount": 0,
+      "smallTextSamples": [],
+      "interactiveCount": 0,
+      "smallTapTargetCount": 0,
+      "smallTapTargetSamples": [],
+      "brokenImages": []
+    }
+  },
+  "a11y": {
+    "axeDesktop": {
+      "violationCount": 2,
+      "violations": [
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Document should have one main landmark",
+          "sample": "html"
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "All page content should be contained by landmarks",
+          "sample": ".app-wrapper"
+        }
+      ]
+    },
+    "axeMobile": {
+      "violationCount": 2,
+      "violations": [
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Document should have one main landmark",
+          "sample": "html"
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "nodes": 5,
+          "help": "All page content should be contained by landmarks",
+          "sample": ".gateway-panel"
+        }
+      ]
+    }
+  },
+  "interaction": {
+    "keyboard": {
+      "pressed": "focus first tile, ArrowRight x3",
+      "activeElement": {
+        "tag": "a",
+        "text": "BOX BATTLE PLAY THE RETRO PLATFORMER ARENA ENGINE ▶",
+        "href": "/boxbattle/",
+        "focusVisible": true
+      },
+      "selectionBefore": null,
+      "selectionAfter": null,
+      "accentBefore": null,
+      "accentAfter": null,
+      "selectionChanged": false,
+      "enterNavigatesTo": "/boxbattle/"
+    }
+  },
+  "reducedMotion": {
+    "prefersReduced": true,
+    "runningAnimations": 1,
+    "totalAnimations": 1,
+    "bootOverlayVisible": false,
+    "bridgeState": null
+  },
+  "noJs": {
+    "visibleLinks": 4,
+    "projectLinks": [
+      "/boxbattle/",
+      "/silk/"
+    ],
+    "textLength": 322
+  },
+  "perf": {
+    "frameTiming": {
+      "frames": 121,
+      "medianMs": 16.7,
+      "p95Ms": 16.7,
+      "note": "headless software rendering; relative only"
+    },
+    "coldLoad": {
+      "requests": 1,
+      "bytes": 14523,
+      "byType": {},
+      "thirdParty": []
+    },
+    "lighthouse": {
+      "preset": "desktop",
+      "note": "containerized CPU; treat perf as a floor",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 96,
+      "seo": 90,
+      "lcpMs": 242,
+      "cls": 0,
+      "tbtMs": 0,
+      "fcpMs": 210,
+      "totalByteWeight": 14866,
+      "failingAudits": [
+        "errors-in-console",
+        "meta-description"
+      ]
+    }
+  },
+  "links": {
+    "checked": [
+      {
+        "href": "https://www.stevencasteel.com",
+        "status": "unverified",
+        "note": "host not reachable from the QA sandbox"
+      },
+      {
+        "href": "/boxbattle/",
+        "status": 200
+      },
+      {
+        "href": "/silk/",
+        "status": 200
+      }
+    ],
+    "broken": [],
+    "unverified": [
+      "https://www.stevencasteel.com"
+    ]
+  },
+  "images": {
+    "inventory": [],
+    "nonModern": 0,
+    "missingAlt": 0
+  },
+  "seo": {
+    "title": "Steven Casteel // Central Terminal",
+    "description": null,
+    "canonical": null,
+    "ogImage": null,
+    "twitterCard": null,
+    "jsonLdBlocks": 0,
+    "favicon": [],
+    "manifest": null,
+    "lang": "en",
+    "h1Count": 1,
+    "landmarks": {
+      "header": false,
+      "main": false,
+      "nav": false,
+      "footer": false
+    },
+    "skipLink": false,
+    "robots.txt": false,
+    "sitemap.xml": false,
+    "404.html": false,
+    "site.webmanifest": false
+  }
+}

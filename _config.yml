@@ -1,0 +1,7 @@
+# GitHub Pages: serve the static site as-is, but keep tooling out of the published output.
+exclude:
+  - qa
+  - README.md
+  - "*.mjs"
+include:
+  - .well-known
