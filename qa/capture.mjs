@@ -10,6 +10,7 @@
 // same harness can score any version of the site.
 
 import http from 'node:http';
+import zlib from 'node:zlib';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
@@ -50,8 +51,16 @@ function serve() {
     try {
       let st = await fsp.stat(p);
       if (st.isDirectory()) { p = path.join(p, 'index.html'); st = await fsp.stat(p); }
-      res.writeHead(200, { 'content-type': MIME[path.extname(p)] || 'application/octet-stream', 'content-length': st.size });
-      fs.createReadStream(p).pipe(res);
+      const type = MIME[path.extname(p)] || 'application/octet-stream';
+      // GitHub Pages serves text assets gzip-compressed; mirror that so byte counts are honest.
+      if (/gzip/.test(req.headers['accept-encoding'] || '') && /text|javascript|json|svg|xml|manifest/.test(type)) {
+        const body = zlib.gzipSync(await fsp.readFile(p), { level: 6 });
+        res.writeHead(200, { 'content-type': type, 'content-encoding': 'gzip', 'content-length': body.length, vary: 'accept-encoding' });
+        res.end(body);
+      } else {
+        res.writeHead(200, { 'content-type': type, 'content-length': st.size });
+        fs.createReadStream(p).pipe(res);
+      }
     } catch {
       const nf = path.join(ROOT, '404.html');
       if (fs.existsSync(nf)) { res.writeHead(404, { 'content-type': MIME['.html'] }); fs.createReadStream(nf).pipe(res); }
@@ -216,13 +225,40 @@ async function main() {
         await tiles[5].hover(); await qa(page, 'stepSim', 0.6);
         telemetry.interaction.hover = { hoveredIndex: 5, selectedAfterHover: (await qaState(page))?.selected?.slug ?? null };
       }
+      if (await hasQA(page)) {
+        // attract mode: idle → auto-cycle → any key interrupts
+        await page.mouse.move(5, 5);
+        await qa(page, 'restoreState');
+        const a0 = (await qaState(page))?.attract;
+        await qa(page, 'stepSim', 13.5);
+        const a1 = await qaState(page);
+        await qa(page, 'stepSim', 6.2);
+        const a2 = await qaState(page);
+        await page.keyboard.press('Shift');
+        await qa(page, 'stepSim', 0.2);
+        const a3 = await qaState(page);
+        telemetry.interaction.attract = {
+          idleSecondsBeforeStart: 13.5, activeAfterIdle: !!a1?.attract?.active, selectedWhileIdle: [a0 && 'box-battle', a1?.selected?.slug, a2?.selected?.slug],
+          activeAfterKeypress: !!a3?.attract?.active, interruptedByInput: !!a1?.attract?.active && !a3?.attract?.active,
+        };
+        // motion timing: what the selection transitions are actually declared as
+        telemetry.interaction.motionTiming = await page.evaluate(() => {
+          const ms = (v) => Math.round(parseFloat(v) * (String(v).includes('ms') ? 1 : 1000));
+          const pick = (sel, prop) => { const e = document.querySelector(sel); if (!e) return null; const cs = getComputedStyle(e);
+            const props = cs.transitionProperty.split(','), durs = cs.transitionDuration.split(','), eas = cs.transitionTimingFunction.split(/,(?![^(]*\))/);
+            const i = props.findIndex((p) => p.trim() === prop || p.trim() === 'all');
+            return i < 0 ? null : { property: props[i].trim(), durationMs: ms(durs[i % durs.length]), easing: eas[i % eas.length].trim() }; };
+          return { heroCrossfade: pick('.stage__img', 'opacity'), tileTransform: pick('[data-tile]', 'transform'), rootAccent: pick(':root', '--accent') };
+        });
+      }
       await ctx.close();
     }
     // 02 — library / index section (desktop, scrolled)
     {
       const { ctx, page } = await newPage(browser, '02');
       await open(page, '/?qa=1');
-      const target = await page.$('#index, #library-index, [data-section="index"]');
+      let target = null;
+      for (const sel of ['#index', '#library-index', '[data-section="index"]']) { target = await page.$(sel); if (target) break; }
       if (target) await target.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
       else await page.evaluate(() => window.scrollTo(0, innerHeight));
       if (await hasQA(page)) await qa(page, 'stepSim', 1.0); else await page.waitForTimeout(500);
@@ -249,7 +285,8 @@ async function main() {
       await shot(page, '04_mobile_390_top');
       telemetry.layout.mobile390 = await layoutProbe(page);
       telemetry.a11y.axeMobile = await runAxe(page);
-      const lib = await page.$('#shelf, [data-section="library"], .shelf, #library');
+      let lib = null; // try in priority order (a selector list would match in document order)
+      for (const sel of ['#shelf', '.shelf', '[data-section="library"]', '#library']) { lib = await page.$(sel); if (lib) break; }
       if (lib) await lib.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
       else await page.evaluate(() => window.scrollTo(0, innerHeight * 0.9));
       if (await hasQA(page)) await qa(page, 'stepSim', 1.0); else await page.waitForTimeout(500);

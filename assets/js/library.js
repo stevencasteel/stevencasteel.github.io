@@ -91,7 +91,7 @@ export function initLibrary() {
       index, el: a, accent, rgb: hexToRgb(accent),
       slug: d.slug || '', title: d.title || a.textContent.trim(),
       pitch: d.pitch || '', genre: d.genre || '', inputs: d.inputs || '', stack: d.stack || '',
-      updated: d.updated || '', note: d.note || '', source: d.source || '', hero: d.hero || '',
+      updated: d.updated || '', note: d.note || '', source: d.source || '', hero: d.hero || '', heroSm: d.heroSm || '',
       href: a.getAttribute('href') || '',
     };
   });
@@ -219,7 +219,8 @@ function render(i, source, instant) {
 
   // 2. stage copy
   setText(el.pitch, item.pitch);
-  for (const key of ['genre', 'inputs', 'stack', 'updated']) setText(el.meta[key], item[key]);
+  for (const key of ['genre', 'updated']) setText(el.meta[key], item[key]);
+  for (const key of ['inputs', 'stack']) setTokens(el.meta[key], item[key]);
   setText(el.index, String(i + 1).padStart(2, '0'));
   if (el.note) {
     setText(el.note, item.note);
@@ -259,7 +260,7 @@ function render(i, source, instant) {
   }
 
   // 3. hero crossfade
-  showHero(item.hero, !animate);
+  showHero(heroUrl(item), !animate);
 
   // 4. root theme
   root.style.setProperty('--accent', item.accent);
@@ -360,7 +361,10 @@ function showHero(url, instant) {
     return;
   }
   const next = layers.find((l) => l !== active);
-  if (!next) { active.src = url; return; }
+  if (!next) { active.removeAttribute('srcset'); active.src = url; return; }
+  // the first layer ships with a srcset for the initial paint; from now on we pick the size
+  next.removeAttribute('srcset');
+  next.removeAttribute('sizes');
   if (next.getAttribute('src') !== url) next.src = url;
   const swap = () => {
     if (token !== heroToken) return; // a newer selection won the race
@@ -390,7 +394,7 @@ function settleAnimations(nodes) {
 function preloadNeighbours() {
   if (current < 0 || document.hidden) return;
   for (const j of [current + 1, current - 1]) {
-    const url = catalog[j]?.hero;
+    const url = catalog[j] && heroUrl(catalog[j]);
     if (!url || preloaded.has(url)) continue;
     preloaded.add(url);
     const img = new Image();
@@ -595,8 +599,12 @@ function onVisibility() {
    Clock
    ---------------------------------------------------------------------------------------- */
 
+// Attract mode only runs on desktop-class layouts: on phones/tablets the stage height
+// follows the title, so unprompted auto-cycling would shift the layout.
+const attractMQ = typeof matchMedia === 'function' ? matchMedia('(pointer: coarse), (max-width: 760px)') : null;
+
 function attractAllowed() {
-  return ready && !reduced && catalog.length > 1 && !!el.stage;
+  return ready && !reduced && catalog.length > 1 && !!el.stage && !(attractMQ && attractMQ.matches);
 }
 
 function attractEligible() {
@@ -684,6 +692,26 @@ function writeProgress(p) {
 /* ----------------------------------------------------------------------------------------
    Helpers
    ---------------------------------------------------------------------------------------- */
+
+/** Pick the hero size for this screen: 800w on small/low-density screens, 1600w otherwise. */
+function heroUrl(item) {
+  const px = innerWidth * (window.devicePixelRatio || 1);
+  return item.heroSm && px <= 900 ? item.heroSm : item.hero;
+}
+
+/** Render "A · B · C" as non-wrapping token spans (CSS draws the separators). */
+function setTokens(node, value) {
+  if (!node) return;
+  const parts = String(value || '').split(/\s*·\s*/).filter(Boolean);
+  const now = [...node.querySelectorAll('.tok')].map((t) => t.textContent);
+  if (now.length === parts.length && now.every((t, i) => t === parts[i])) return;
+  node.replaceChildren(...parts.map((t) => {
+    const span = document.createElement('span');
+    span.className = 'tok';
+    span.textContent = t;
+    return span;
+  }));
+}
 
 function setText(node, value) {
   if (node && node.textContent !== value) node.textContent = value;

@@ -47,10 +47,18 @@ for (const f of files.filter((f) => f.endsWith('.xml') || f.endsWith('.svg'))) {
 for (const f of files.filter((f) => f.endsWith('.json') && f.includes('ld'))) ok(rel(f));
 
 console.log('Asset references');
-const refRe = /(?:src|href|content|poster)=["'](\/[^"'#?]*)|url\(["']?(\/[^)"'#?]+)|(?:import|from)\s*\(?\s*["'](\.{0,2}\/[^"']+)["']|["'](\/assets\/[^"'#?]+)["']/g;
+const refRe = /(?:src|href|content|poster)=["'](\/[^"'#?]*)|url\(["']?(\/[^)"'#?]+)|(?:import|from)\s*\(?\s*["'](\.{0,2}\/[^"']+)["']|["'](\/assets\/[^"'#?\s]+)["']/g;
 let refs = 0;
 for (const f of files.filter((f) => /\.(html|css|js|webmanifest)$/.test(f))) {
   const s = fs.readFileSync(f, 'utf8');
+  for (const m of s.matchAll(/(?:imagesrcset|srcset)=["']([^"']+)["']/g)) {
+    for (const part of m[1].split(',')) {
+      const u = part.trim().split(/\s+/)[0];
+      if (!u.startsWith('/')) continue;
+      refs++;
+      if (!fs.existsSync(path.join(ROOT, u))) fail(`${rel(f)} → ${u} (missing, srcset)`);
+    }
+  }
   for (const m of s.matchAll(refRe)) {
     let r = m[1] || m[2] || m[3] || m[4];
     if (!r || r === '/' || r.startsWith('//')) continue;
