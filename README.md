@@ -58,8 +58,18 @@ assets/img/covers/    16:10 WebP key art, 800w (tiles) and 1600w (hero)
 
 `qa/` contains the harness used to rebuild this page. Each round, parallel builders worked
 on disjoint files, a single gate verified the result, and a zero-context "Blind Critic"
-scored screenshots and telemetry against `qa/RUBRIC.md`. Round scorecards are in
-`qa/rounds/`.
+scored screenshots and telemetry against `qa/RUBRIC.md`. The pass bar was a total of at least
+85/100, every dimension at 70% or more, and zero console or page errors.
+
+| Round | Hierarchy /20 | Interaction /20 | Clarity /15 | Responsive /15 | Performance /15 | A11y & SEO /15 | Total | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| 0 (old page) | 8 | 4 | 6 | 8 | 14 | 7 | **47** | FAIL |
+| 1 | 16 | 17 | 12 | 11 | 13 | 14 | **83** | FAIL |
+| 2 | 16 | 16 | 13 | 13 | 14 | 14 | **86** | PASS |
+| 3 | 16 | 17 | 12.5 | 13 | 14 | 14 | **86.5** | PASS |
+
+Scorecards, telemetry and before/after screenshots are in `qa/rounds/`. The judge's open
+defects for a future round are listed in `qa/rounds/round-3/SCORECARD.md`.
 
 ```bash
 cd qa && npm install          # axe-core, html-validate, lighthouse

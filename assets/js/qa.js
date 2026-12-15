@@ -59,7 +59,7 @@ export function installQA({ clock, boot, library, field, sfx }) {
     restoreState(opts = {}) {
       try { sessionStorage.removeItem('hub:booted'); } catch { /* ignore */ }
       library.select?.(0, { source: 'qa', instant: true });
-      library.resetIdle?.();
+      library.resetIdle?.({ forgetPick: true });
       document.activeElement?.blur?.();
       scrollTo({ top: 0, behavior: 'instant' });
       if (opts.boot) boot.startBoot?.({ force: true });

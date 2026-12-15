@@ -231,7 +231,7 @@ async function main() {
         await page.mouse.move(5, 5);
         await qa(page, 'restoreState');
         const a0 = (await qaState(page))?.attract;
-        await qa(page, 'stepSim', 13.5);
+        await qa(page, 'stepSim', 31);
         const a1 = await qaState(page);
         await qa(page, 'stepSim', 6.2);
         const a2 = await qaState(page);
@@ -239,10 +239,17 @@ async function main() {
         await qa(page, 'stepSim', 0.2);
         const a3 = await qaState(page);
         telemetry.interaction.attract = {
-          idleSecondsBeforeStart: 13.5, activeAfterIdle: !!a1?.attract?.active, selectedWhileIdle: [a0 && 'box-battle', a1?.selected?.slug, a2?.selected?.slug],
+          idleSecondsBeforeStart: 31, activeAfterIdle: !!a1?.attract?.active, selectedWhileIdle: [a0 && 'box-battle', a1?.selected?.slug, a2?.selected?.slug],
           activeAfterKeypress: !!a3?.attract?.active, interruptedByInput: !!a1?.attract?.active && !a3?.attract?.active,
         };
         // motion timing: what the selection transitions are actually declared as
+        // a title the visitor picked must never be taken over by attract mode
+        await qa(page, 'restoreState');
+        const t = await page.$$('[data-tile]');
+        if (t[2]) { await t[2].focus(); await qa(page, 'stepSim', 0.3); await page.evaluate(() => document.activeElement.blur()); }
+        await qa(page, 'stepSim', 45);
+        const a4 = await qaState(page);
+        telemetry.interaction.attract.afterUserPick = { picked: 'star-castle', selectedAfter45sIdle: a4?.selected?.slug, attractActive: !!a4?.attract?.active };
         telemetry.interaction.motionTiming = await page.evaluate(() => {
           const ms = (v) => Math.round(parseFloat(v) * (String(v).includes('ms') ? 1 : 1000));
           const pick = (sel, prop) => { const e = document.querySelector(sel); if (!e) return null; const cs = getComputedStyle(e);

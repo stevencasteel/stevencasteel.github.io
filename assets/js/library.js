@@ -10,7 +10,7 @@
 import { clock } from './clock.js';
 import { sfxState } from './sfx.js';
 
-const IDLE_BEFORE_ATTRACT = 12; // s without input before attract mode starts
+const IDLE_BEFORE_ATTRACT = 30; // s without input before attract mode starts
 const ATTRACT_SLOT = 6;         // s per title while attracting
 const HOVER_INTENT = 0.09;      // s a mouse must rest on a tile before it re-themes the page
 const SWITCH_DUR = 0.45;        // s of `.is-switching` on the stage after a change
@@ -193,8 +193,9 @@ export function attractState() {
 }
 
 /** Reset the idle timer and leave attract mode. */
-export function resetIdle() {
+export function resetIdle(opts = {}) {
   idleFor = 0;
+  if (opts.forgetPick) userPicked = false; // QA: start from a fresh visit
   if (attractActive) exitAttract();
   if (!unsub && ready) wake();
 }
@@ -281,6 +282,8 @@ function render(i, source, instant) {
 
   // preload neighbours once the user has shown intent
   if (source === 'pointer' || source === 'keyboard' || source === 'attract') engaged = true;
+  // a title the visitor chose is never taken away from them by the screensaver
+  if (source === 'pointer' || source === 'keyboard') userPicked = true;
   if (engaged) preloadIn = PRELOAD_DELAY;
 
   // 7. tell the world
@@ -610,8 +613,10 @@ function onVisibility() {
 // follows the title, so unprompted auto-cycling would shift the layout.
 const attractMQ = typeof matchMedia === 'function' ? matchMedia('(pointer: coarse), (max-width: 760px)') : null;
 
+let userPicked = false;
+
 function attractAllowed() {
-  return ready && !reduced && catalog.length > 1 && !!el.stage && !(attractMQ && attractMQ.matches);
+  return ready && !userPicked && !reduced && catalog.length > 1 && !!el.stage && !(attractMQ && attractMQ.matches);
 }
 
 function attractEligible() {
