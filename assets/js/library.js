@@ -227,12 +227,15 @@ function render(i, source, instant) {
   }
   if (el.play) {
     if (item.href) setAttr(el.play, 'href', item.href);
-    setAttr(el.play, 'aria-label', `Play ${item.title}`);
+    // Accessible name = visible "Play now" + a visually hidden title (keeps label-in-name valid).
+    const playName = el.play.querySelector('[data-stage-play-name]');
+    if (playName) setText(playName, `: ${item.title}`);
+    else setAttr(el.play, 'aria-label', `Play now: ${item.title}`);
   }
   if (el.source) {
     if (item.source) {
       setAttr(el.source, 'href', item.source);
-      setAttr(el.source, 'aria-label', `${item.title} source code on GitHub`);
+      setAttr(el.source, 'aria-label', `Source: ${item.title} on GitHub`);
     }
     el.source.hidden = !item.source;
   }

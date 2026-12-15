@@ -651,15 +651,47 @@ main,
   padding-top: var(--topbar-h);
   min-height: clamp(calc(640px + var(--topbar-h)), 100svh, calc(980px + var(--topbar-h)));
   overflow: clip;
-  background: var(--void);
+  /* transparent: the signal field (fixed canvas) and its selection rings
+     show through wherever the art fades out */
+  background: transparent;
 }
 
+/* accent bloom behind the copy (sits under the art, over the field) */
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: radial-gradient(60% 55% at 6% 66%, rgb(var(--accent-rgb) / 0.13), rgb(var(--accent-rgb) / 0) 70%);
+}
+
+/* The art fades to transparent on the left (behind the copy) and at the
+   bottom (behind the shelf) with a mask instead of an opaque scrim. */
 .stage__art {
+  --fade-x: linear-gradient(90deg,
+    rgb(0 0 0 / 0.04) 0%,
+    rgb(0 0 0 / 0.06) 24%,
+    rgb(0 0 0 / 0.12) 37%,
+    rgb(0 0 0 / 0.3) 50%,
+    rgb(0 0 0 / 0.6) 62%,
+    rgb(0 0 0 / 0.88) 74%,
+    #000 86%);
+  --fade-y: linear-gradient(0deg,
+    rgb(0 0 0 / 0) 0%,
+    rgb(0 0 0 / 0.05) 18%,
+    rgb(0 0 0 / 0.3) 36%,
+    rgb(0 0 0 / 0.75) 52%,
+    #000 64%);
   position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  background: var(--surface-0);
+  background: transparent;
+  -webkit-mask-image: var(--fade-x), var(--fade-y);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--fade-x), var(--fade-y);
+  mask-composite: intersect;
 }
 
 .stage__img {
@@ -683,19 +715,6 @@ main,
   background:
     /* top fade under the topbar */
     linear-gradient(180deg, rgb(var(--void-rgb) / 0.78) 0, rgb(var(--void-rgb) / 0.35) calc(var(--topbar-h) + 40px), rgb(var(--void-rgb) / 0) calc(var(--topbar-h) + 180px)),
-    /* bottom fade to void behind the shelf */
-    linear-gradient(0deg, var(--void) 0, rgb(var(--void-rgb) / 0.94) 16%, rgb(var(--void-rgb) / 0.55) 34%, rgb(var(--void-rgb) / 0) 56%),
-    /* left-to-right legibility scrim */
-    linear-gradient(90deg,
-      rgb(var(--void-rgb) / 0.96) 0%,
-      rgb(var(--void-rgb) / 0.93) 22%,
-      rgb(var(--void-rgb) / 0.84) 34%,
-      rgb(var(--void-rgb) / 0.58) 47%,
-      rgb(var(--void-rgb) / 0.24) 60%,
-      rgb(var(--void-rgb) / 0.06) 72%,
-      rgb(var(--void-rgb) / 0) 82%),
-    /* accent bloom behind the copy */
-    radial-gradient(70% 60% at 6% 62%, rgb(var(--accent-rgb) / 0.16), rgb(var(--accent-rgb) / 0) 70%),
     /* accent edge light on the art */
     radial-gradient(50% 70% at 100% 30%, rgb(var(--accent-rgb) / 0.12), rgb(var(--accent-rgb) / 0) 70%);
 }
@@ -724,6 +743,10 @@ main,
   max-width: calc(820px + var(--gutter));
   padding: var(--stage-pad-top) 0 var(--content-pb) var(--gutter);
   padding-left: var(--content-pl);
+}
+
+.stage__content > :where(:not(.stage__actions)) {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 0 18px rgb(var(--void-rgb) / 0.85);
 }
 
 .stage__intro {
@@ -1904,12 +1927,19 @@ main,
   .topnav a { letter-spacing: 0.1em; }
   .status-pill__label { display: none; }
 
+  /* copy spans the full width here: art lives in the top band and fades out below */
+  .stage__art {
+    --fade-x: linear-gradient(90deg, rgb(0 0 0 / 0.3) 0%, rgb(0 0 0 / 0.6) 50%, #000 90%);
+    --fade-y: linear-gradient(0deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.04) 30%, rgb(0 0 0 / 0.14) 50%, rgb(0 0 0 / 0.5) 64%, #000 82%);
+  }
+
   .stage__scrim {
     background:
-      linear-gradient(180deg, rgb(var(--void-rgb) / 0.7) 0, rgb(var(--void-rgb) / 0.2) calc(var(--topbar-h) + 60px), rgb(var(--void-rgb) / 0) calc(var(--topbar-h) + 160px)),
-      linear-gradient(0deg, var(--void) 0, rgb(var(--void-rgb) / 0.96) 30%, rgb(var(--void-rgb) / 0.86) 50%, rgb(var(--void-rgb) / 0.5) 64%, rgb(var(--void-rgb) / 0) 82%),
-      linear-gradient(90deg, rgb(var(--void-rgb) / 0.7) 0%, rgb(var(--void-rgb) / 0.4) 50%, rgb(var(--void-rgb) / 0) 90%),
-      radial-gradient(80% 50% at 10% 75%, rgb(var(--accent-rgb) / 0.16), rgb(var(--accent-rgb) / 0) 70%);
+      linear-gradient(180deg, rgb(var(--void-rgb) / 0.7) 0, rgb(var(--void-rgb) / 0.2) calc(var(--topbar-h) + 60px), rgb(var(--void-rgb) / 0) calc(var(--topbar-h) + 160px));
+  }
+
+  .stage::before {
+    background: radial-gradient(80% 50% at 10% 75%, rgb(var(--accent-rgb) / 0.14), rgb(var(--accent-rgb) / 0) 70%);
   }
 
   .stage__content { max-width: none; padding-right: var(--gutter); }
@@ -2086,10 +2116,15 @@ main,
 
   .stage__img { object-position: center; }
 
-  .stage__scrim {
-    background:
-      linear-gradient(0deg, var(--void) 0, rgb(var(--void-rgb) / 0.75) 18%, rgb(var(--void-rgb) / 0) 50%),
-      radial-gradient(90% 60% at 50% 100%, rgb(var(--accent-rgb) / 0.18), rgb(var(--accent-rgb) / 0) 70%);
+  .stage__art {
+    --fade-x: linear-gradient(#000, #000);
+    --fade-y: linear-gradient(0deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.25) 18%, #000 52%);
+  }
+
+  .stage__scrim { background: none; }
+
+  .stage::before {
+    background: radial-gradient(90% 30% at 50% 22%, rgb(var(--accent-rgb) / 0.16), rgb(var(--accent-rgb) / 0) 70%);
   }
 
   .stage__art::after { display: none; }
@@ -2267,4 +2302,9 @@ main,
   .sfx-toggle:active { transform: none; }
 
   .linklist__item:hover { padding-left: 0; }
+}
+
+/* Coordinator seam fix (round 1): index title links are tap targets on touch layouts. */
+@media (max-width: 960px), (pointer: coarse) {
+  .index-table__title { display: inline-flex; align-items: center; min-height: 44px; }
 }

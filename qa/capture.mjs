@@ -249,7 +249,7 @@ async function main() {
       await shot(page, '04_mobile_390_top');
       telemetry.layout.mobile390 = await layoutProbe(page);
       telemetry.a11y.axeMobile = await runAxe(page);
-      const lib = await page.$('#library, [data-section="library"], .shelf');
+      const lib = await page.$('#shelf, [data-section="library"], .shelf, #library');
       if (lib) await lib.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
       else await page.evaluate(() => window.scrollTo(0, innerHeight * 0.9));
       if (await hasQA(page)) await qa(page, 'stepSim', 1.0); else await page.waitForTimeout(500);
@@ -317,7 +317,7 @@ async function main() {
       const nav = await page.evaluate(() => performance.getEntriesByType('navigation')[0]?.encodedBodySize || 0);
       telemetry.perf.coldLoad = { requests: sizes.length + 1, bytes: nav + sizes.reduce((s, e) => s + e.b, 0),
         byType: sizes.reduce((m, e) => { m[e.t] = (m[e.t] || 0) + e.b; return m; }, {}),
-        thirdParty: sizes.filter((e) => !e.n.startsWith(location.origin) && !e.n.startsWith('http://127.0.0.1')).map((e) => e.n) };
+        thirdParty: sizes.filter((e) => !e.n.startsWith(BASE) && !e.n.startsWith('data:')).map((e) => e.n) };
       await ctx.close();
     }
   } finally { await browser.close(); }
@@ -331,7 +331,15 @@ async function main() {
     if (href.startsWith('/')) url = (fs.existsSync(path.join(ROOT, href.split('?')[0])) || href === '/') ? BASE + href : LIVE + href;
     else if (!/^https?:/.test(href)) url = BASE + '/' + href;
     let code = 0;
-    try { code = Number(execSync(`curl -s -o /dev/null -L --max-time 12 -w '%{http_code}' ${JSON.stringify(url)}`).toString().trim()); } catch { code = 0; }
+    const gh = url.match(/^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/?$/);
+    if (url.startsWith(BASE)) { // own origin: execSync would block our in-process server, so check the file
+      const fp = path.join(ROOT, decodeURIComponent(new URL(url).pathname));
+      code = fs.existsSync(fp) && (fs.statSync(fp).isFile() || fs.existsSync(path.join(fp, 'index.html'))) ? 200 : 404;
+    } else if (gh) { // repo pages: verify through git (the sandbox proxy blocks github.com HTML)
+      try { execSync(`git ls-remote --exit-code https://github.com/${gh[1]}/${gh[2]}.git HEAD`, { stdio: 'ignore', timeout: 15000 }); code = 200; } catch { code = 404; }
+    } else {
+      try { code = Number(execSync(`curl -s -o /dev/null -L --noproxy 127.0.0.1 --max-time 12 -w '%{http_code}' ${JSON.stringify(url)}`).toString().trim()); } catch { code = 0; }
+    }
     // 403 from the sandbox egress proxy means "host not allowlisted here", not a broken link
     if (!code || (code === 403 && !url.startsWith(BASE) && !url.startsWith(LIVE))) results.push({ href, status: 'unverified', note: 'host not reachable from the QA sandbox' });
     else results.push({ href, status: code });

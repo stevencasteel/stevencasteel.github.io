@@ -112,7 +112,7 @@
   <canvas class="field" data-field aria-hidden="true"></canvas>
 
   <header class="topbar">
-    <a class="brand" href="/" aria-label="Steven Casteel Arcade, home">
+    <a class="brand" href="/">
       <img class="brand__mark" src="/assets/img/mark.svg" alt="" width="36" height="36">
       <span class="brand__text">
         <span class="brand__name">Steven Casteel</span>
@@ -161,12 +161,12 @@
           <div class="stage__meta-item"><dt>Updated</dt><dd data-meta="updated">Dec 2026</dd></div>
         </dl>
         <div class="stage__actions">
-          <a class="btn btn--play" data-stage-play href="/boxbattle/" aria-label="Play Box Battle">
+          <a class="btn btn--play" data-stage-play href="/boxbattle/">
             <svg class="btn__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
-            <span>Play now</span>
-            <kbd class="btn__kbd">Enter</kbd>
+            <span>Play now<span class="sr-only" data-stage-play-name>: Box Battle</span></span>
+            <kbd class="btn__kbd" aria-hidden="true">Enter</kbd>
           </a>
-          <a class="btn btn--ghost" data-stage-source href="https://github.com/stevencasteel/boxbattle" aria-label="Box Battle source code on GitHub">
+          <a class="btn btn--ghost" data-stage-source href="https://github.com/stevencasteel/boxbattle" aria-label="Source: Box Battle on GitHub">
             <svg class="btn__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 4 1.5 8l4 4M10.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span>Source</span>
           </a>
