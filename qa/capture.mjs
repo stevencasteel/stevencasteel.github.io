@@ -206,7 +206,7 @@ async function main() {
       await shot(page, '01_desktop_keyboard_select');
       // Enter launches? (intercept navigation)
       let navigatedTo = null; page.__intercepting = true;
-      await page.route('**/*', (route) => { const u = route.request().url(); if (route.request().isNavigationRequest() && !u.includes('?qa=1')) { navigatedTo = u.replace(BASE, ''); return route.abort(); } return route.continue(); });
+      await page.route('**/*', (route) => { const u = route.request().url(); if (route.request().isNavigationRequest() && !u.includes('?qa=1')) { navigatedTo = u.replace(BASE, ''); return route.fulfill({ status: 204, body: '' }); } return route.continue(); });
       await page.keyboard.press('Enter').catch(() => {});
       await page.waitForTimeout(400);
       telemetry.interaction.keyboard.enterNavigatesTo = navigatedTo;
