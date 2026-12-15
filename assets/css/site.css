@@ -32,10 +32,14 @@
   --btn-radius: 10px;           /* controls: buttons, list buttons */
   --hair: 1px solid var(--line);
   --hair-strong: 1px solid var(--line-strong);
-  --dur-spring: 280ms;
+
+  /* Selection motion (Linear benchmark): fast, eased, no overshoot, always
+     interruptible (transitions only). Durations are explicit on purpose. */
+  --sel-fade: 240ms;            /* hero crossfade + accent re-theme */
+  --sel-move: 200ms;            /* tile lift / ring */
 
   /* the theme glides between titles (--accent is a registered <color>) */
-  transition: --accent var(--dur-3) var(--ease-out);
+  transition: --accent 240ms var(--ease-out);
 }
 
 /* --------------------------------------------------------------------------
@@ -250,10 +254,13 @@ kbd {
 }
 
 /* Token lists ("Keyboard · Gamepad · Touch"). Every token is an unbreakable
-   unit that carries its own leading separator. The list's container is pulled
-   left by one separator width and clipped there, so whichever token starts a
-   line has its dot hidden: lists wrap only between tokens and a separator is
-   never orphaned at the start or end of a line. */
+   unit that carries its own leading separator, so lists wrap only between
+   tokens and a dot can never be orphaned. The list's container is pulled left
+   by one separator width: the text column stays flush, and a token that wraps
+   to a new line keeps its dot hanging in the gutter, like a bullet
+       Keyboard · Gamepad
+     · Touch
+   so a wrapped list still reads as a list. The first token's dot is blank. */
 .tok {
   display: inline-block;
   white-space: nowrap;
@@ -269,6 +276,8 @@ kbd {
   color: var(--text-3);
 }
 
+.tok:first-child::before { visibility: hidden; }
+
 .tok + .tok::before {
   content: "·";
   content: "·" / ", ";
@@ -276,7 +285,6 @@ kbd {
 
 :where(dd, td):has(> .tok) {
   margin-inline-start: calc(-1 * var(--tok-sep, 1.1em));
-  clip-path: inset(-1em -3em -1em var(--tok-sep, 1.1em));
 }
 
 /* ---- Buttons ---- */
@@ -471,7 +479,7 @@ main,
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(180deg, rgb(var(--void-rgb) / 0.82), rgb(var(--void-rgb) / 0.62));
+  background: linear-gradient(180deg, rgb(var(--void-rgb) / 0.88), rgb(var(--void-rgb) / 0.74));
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
 }
@@ -748,7 +756,7 @@ main,
   object-fit: cover;
   object-position: right center;
   opacity: 0;
-  transition: opacity var(--dur-3) var(--ease-out);
+  transition: opacity var(--sel-fade) var(--ease-out);
 }
 
 .stage__img.is-active { opacity: 1; }
@@ -764,31 +772,22 @@ main,
     radial-gradient(50% 70% at 100% 30%, rgb(var(--accent-rgb) / 0.12), rgb(var(--accent-rgb) / 0) 70%);
 }
 
-/* hairline frame marks on the art edge: a quiet hardware detail */
-.stage__art::after {
-  content: "";
-  position: absolute;
-  top: calc(var(--topbar-h) + 20px);
-  right: var(--gutter);
-  width: 18px;
-  height: 18px;
-  border-top: 1px solid rgb(255 255 255 / 0.35);
-  border-right: 1px solid rgb(255 255 255 / 0.35);
-  pointer-events: none;
-}
-
 .stage__content {
-  /* Fills the art row. The intro is pinned to the top; kicker + title +
-     pitch + meta + actions are anchored to the floor, so the kicker always
-     hugs the title (one line or two). An invisible reserve (::before) spans
-     spring + kicker + title rows and is sized for a two-line title, so the
-     block's height never changes with the selection: the shelf never moves. */
+  /* Fills the art row as ONE floor-anchored group: eyebrow (h1) → kicker →
+     title → pitch → meta → actions, with the free space (the spring) above
+     it. The eyebrow hugs the kicker and the kicker hugs the title (one line
+     or two), so a longer title grows the group upward and nothing below it
+     moves. An invisible reserve (::before) spans spring + eyebrow + kicker +
+     title and is sized for a two-line title, so the block's minimum height
+     never changes with the selection: the shelf never moves. */
+  --intro-lh: 18px;
+  --intro-mb: clamp(14px, 2.2vh, 22px);
   position: relative;
   z-index: var(--z-content);
   align-self: stretch;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto auto auto auto auto;
+  grid-template-rows: minmax(0, 1fr) auto auto auto auto auto auto;
   justify-items: start;
   width: 100%;
   max-width: calc(820px + var(--gutter));
@@ -798,12 +797,12 @@ main,
 
 .stage__content::before {
   content: "";
-  grid-area: 2 / 1 / 5 / 2;
-  min-height: calc(24px + var(--kicker-mb) + 2 * 0.86 * var(--title-fs) + var(--title-mb));
+  grid-area: 1 / 1 / 5 / 2;
+  min-height: calc(var(--intro-lh) + var(--intro-mb) + 24px + var(--kicker-mb) + 2 * 0.86 * var(--title-fs) + var(--title-mb) + 2px);
   pointer-events: none;
 }
 
-.stage__intro { grid-area: 1 / 1; }
+.stage__intro { grid-area: 2 / 1; }
 .stage__kicker { grid-area: 3 / 1; }
 .stage__title { grid-area: 4 / 1; }
 .stage__pitch { grid-area: 5 / 1; }
@@ -816,13 +815,14 @@ main,
 
 .stage__intro {
   display: block;
-  margin-bottom: clamp(14px, 2.4vh, 24px);
+  margin-bottom: var(--intro-mb);
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 500;
-  line-height: 1.4;
+  line-height: var(--intro-lh);
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--text-2);
 }
 
@@ -1146,11 +1146,11 @@ main,
   box-shadow: var(--shadow-raised);
   color: var(--text-1);
   transform: none;
+  /* fast and flat: an ease-out lift with no overshoot, interruptible */
   transition:
-    transform var(--dur-spring) var(--ease-spring),
-    box-shadow var(--dur-2) var(--ease-out),
-    border-color var(--dur-2) var(--ease-out),
-    filter var(--dur-2) var(--ease-out);
+    transform var(--sel-move) var(--ease-out),
+    box-shadow var(--sel-move) var(--ease-out),
+    border-color var(--sel-move) var(--ease-out);
 }
 
 .tile__img {
@@ -1159,10 +1159,11 @@ main,
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform var(--dur-4) var(--ease-out);
+  transition: transform var(--sel-fade) var(--ease-out), filter var(--sel-move) var(--ease-out);
 }
 
-/* bottom scrim for the label + a fine inner bevel */
+/* bottom scrim for the label (near-solid under the genre line, so the
+   sublabel reads on any art) + a fine inner bevel */
 .tile::after {
   content: "";
   position: absolute;
@@ -1170,7 +1171,12 @@ main,
   z-index: 1;
   border-radius: inherit;
   background:
-    linear-gradient(0deg, rgb(var(--void-rgb) / 0.94) 0%, rgb(var(--void-rgb) / 0.72) 26%, rgb(var(--void-rgb) / 0.2) 52%, rgb(var(--void-rgb) / 0) 66%),
+    linear-gradient(0deg,
+      rgb(var(--void-rgb) / 0.97) 0%,
+      rgb(var(--void-rgb) / 0.9) 18%,
+      rgb(var(--void-rgb) / 0.62) 36%,
+      rgb(var(--void-rgb) / 0.2) 54%,
+      rgb(var(--void-rgb) / 0) 68%),
     linear-gradient(180deg, rgb(var(--void-rgb) / 0.35) 0%, rgb(var(--void-rgb) / 0) 30%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
   pointer-events: none;
@@ -1237,13 +1243,14 @@ main,
 .tile__genre {
   overflow: hidden;
   font-size: var(--micro);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.35;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--text-2);
+  color: #d3d9e2;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.7);
 }
 
 /* ---- tile states: selected / hover / focus ---- */
@@ -1252,7 +1259,7 @@ main,
 .tile.is-selected {
   z-index: 1;
   border-color: var(--tile-accent, var(--accent));
-  transform: translateY(-6px) scale(1.04);
+  transform: translateY(-4px) scale(1.04);
   box-shadow:
     0 0 0 2px var(--tile-accent, var(--accent)),
     0 14px 34px -12px color-mix(in srgb, var(--tile-accent, var(--accent)) 60%, transparent),
@@ -1278,12 +1285,13 @@ main,
 }
 
 /* The track itself is clipped, so keep the focus ring inside its padding box */
-.tile:active { transform: translateY(-3px) scale(1.02); transition-duration: var(--dur-1); }
+.tile:active { transform: translateY(-2px) scale(1.02); transition-duration: 120ms; }
 
-/* PS5 spotlight: dim everything but the selected title */
+/* PS5 spotlight: dim the art of everything but the selected title. Only the
+   art dims: the title + genre labels stay at full contrast on every tile. */
 @supports selector(:has(*)) {
-  .shelf__track:has(.tile.is-selected) .tile:not(.is-selected):not(:hover):not(:focus-visible) {
-    filter: saturate(0.75) brightness(0.72);
+  .shelf__track:has(.tile.is-selected) .tile:not(.is-selected):not(:hover):not(:focus-visible) .tile__img {
+    filter: saturate(0.7) brightness(0.64);
   }
 }
 
@@ -1395,11 +1403,13 @@ main,
 
 .index-table tbody td,
 .index-table tbody th {
-  padding: 22px 16px;
+  padding: 20px 14px;
   font-weight: 400;
   text-align: left;
   vertical-align: middle;
 }
+
+.index-table thead th { padding-inline: 14px; }
 
 .index-table tbody > tr > :first-child {
   box-shadow: inset 0 0 0 transparent;
@@ -1444,24 +1454,32 @@ main,
 
 .index-table__title:focus-visible { outline-color: var(--row-accent, var(--accent)); }
 
+/* Every pitch sets in exactly two lines (min-width keeps the longest one
+   from breaking to a third, min-height keeps a short one from collapsing to
+   one), and `pretty` keeps a lone word off the last line: even row rhythm. */
 .index-table__pitch {
   display: block;
+  min-width: 36ch;
   max-width: 46ch;
+  min-height: 3em;
   margin-top: 6px;
   font-size: 13px;
   line-height: 1.5;
   color: var(--text-2);
+  text-wrap: pretty;
+}
+
+@media (min-width: 1360px) {
+  .index-table__pitch { min-width: 38ch; }
 }
 
 .index-table tbody td:not(.index-table__num):not(.index-table__links) { min-width: 9ch; }
 
-/* token cells: the separator column sits in the cell's left padding and is
-   clipped, so the text still lines up with the 16px column headers */
-.index-table { --tok-sep: 15px; }
-.index-table tbody td:has(> .tok) {
-  padding-left: calc(16px - var(--tok-sep));
-  clip-path: inset(-1em -3em -1em 16px);
-}
+/* token cells: the separator column sits in the cell's left padding (a
+   wrapped token's dot hangs there), so the text still lines up with the
+   column headers */
+.index-table { --tok-sep: 14px; }
+.index-table tbody td:has(> .tok) { padding-left: calc(14px - var(--tok-sep)); }
 
 .index-table time { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
@@ -1517,7 +1535,7 @@ main,
   overflow: hidden;
   background: linear-gradient(180deg, var(--surface-1), var(--surface-0));
   box-shadow: var(--shadow-raised);
-  transition: transform var(--dur-3) var(--ease-out), border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-3) var(--ease-out);
+  transition: transform 240ms var(--ease-out), border-color var(--dur-2) var(--ease-out), box-shadow 240ms var(--ease-out);
 }
 
 .card__img {
@@ -1526,7 +1544,7 @@ main,
   object-fit: cover;
   background: var(--surface-2);
   border-bottom: 1px solid var(--line);
-  transition: transform var(--dur-4) var(--ease-out);
+  transition: transform 300ms var(--ease-out);
 }
 
 .card__body {
@@ -1922,19 +1940,27 @@ main,
   background: var(--line-strong);
 }
 
+/* every chip in the grid is the same height (rows share the tallest), so a
+   long name that needs two lines never breaks the rhythm */
 .lost__list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   gap: 10px;
 }
+
+.lost__list li { display: flex; min-width: 0; }
 
 .lost__list a {
   position: relative;
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   gap: 12px;
+  min-width: 0;
   min-height: 52px;
-  padding: 10px 16px;
+  padding: 10px 14px;
+  text-wrap: balance;
   border: 1px solid var(--line);
   border-radius: var(--btn-radius);
   background: linear-gradient(180deg, var(--surface-1), var(--surface-0));
@@ -1942,7 +1968,7 @@ main,
   font-size: 13px;
   font-weight: 600;
   line-height: 1.3;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--text-1);
   transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
@@ -1995,7 +2021,8 @@ main,
     --kicker-mb: 8px;
     --title-mb: 12px;
   }
-  .stage__intro { margin-bottom: 10px; font-size: 12px; }
+  .stage__content { --intro-mb: 12px; }
+  .stage__intro { font-size: 12px; }
   .stage__pitch { font-size: 16px; line-height: 1.5; min-height: calc(3 * 1.5em); margin-bottom: 14px; }
   .stage__meta { --meta-fs: 13px; margin-bottom: 16px; }
   .stage__meta-item { padding-top: 8px; }
@@ -2058,7 +2085,6 @@ main,
   .topbar { grid-template-columns: auto 1fr; }
 }
 
-/* ---- Index table → cards ---- */
 @media (max-width: 960px) {
   .section__head {
     grid-template-columns: auto minmax(0, 1fr);
@@ -2079,7 +2105,11 @@ main,
      so selection never shifts layout */
   .stage__meta { grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
   .stage__meta dd { min-height: calc(2 * 1.4em); }
+}
 
+/* ---- Index table → cards (below 1200px the seven columns can't give every
+        pitch two clean lines, so each title becomes a spec card) ---- */
+@media (max-width: 1199px) {
   .index-table,
   .index-table tbody,
   .index-table tr,
@@ -2158,12 +2188,12 @@ main,
 
   .index-table td[data-label] { font-size: 14px; color: var(--text-1); }
 
-  /* token cells are blocks here: pull left by one separator and clip it */
-  .index-table tbody td:has(> .tok) {
-    padding-left: 0;
-    clip-path: inset(-1em -3em -1em var(--tok-sep));
-  }
+  /* token cells are blocks here: pulled left by one separator (a wrapped
+     token's dot hangs in the card padding); the label re-aligns */
+  .index-table tbody td:has(> .tok) { padding-left: 0; }
   .index-table td:has(> .tok)::before { margin-inline-start: var(--tok-sep); }
+
+  .index-table__pitch { min-width: 0; min-height: 0; max-width: 60ch; }
 
   .index-table__links {
     grid-column: 1 / -1;
@@ -2185,14 +2215,22 @@ main,
 @media (max-width: 760px) {
   :root {
     --topbar-h: 56px;
-    --dock-h: 58px;
+    --dock-h: 54px;
     --micro: 12px;
     --tile-w: 74vw;
   }
 
   body { font-size: 15px; }
 
-  .topbar { gap: 12px; }
+  /* Bars are effectively opaque on phones: content scrolling underneath
+     never reads through the header or the dock. */
+  .topbar::before {
+    background: rgb(var(--void-rgb) / 0.95);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  .topbar { gap: 12px; border-bottom-color: rgb(255 255 255 / 0.1); }
   .topbar::after { width: 28px; }
   .brand { gap: 10px; }
   .brand__mark { width: 32px; height: 32px; border-radius: 8px; }
@@ -2205,10 +2243,12 @@ main,
   .btn--portfolio { height: 44px; min-height: 44px; padding: 0 14px; }
 
   .sfx-toggle { gap: 8px; }
-  .sfx-toggle__state { display: none; }
 
-  /* ---- Section dock: the topnav becomes a fixed bottom tab bar ---------- */
+  /* ---- Section dock: the topnav becomes a fixed bottom tab bar ----------
+     The page reserves the dock's height (+ safe area) at its foot, and
+     keyboard/anchor scrolling keeps focused things clear of it. */
   html { scroll-padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom) + 8px); }
+  body:not(.page-404) { padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom)); }
 
   .topnav {
     position: fixed;
@@ -2219,12 +2259,12 @@ main,
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0;
     padding: 0 max(6px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px, env(safe-area-inset-left));
-    background: linear-gradient(180deg, rgb(var(--void-rgb) / 0.8), rgb(var(--void-rgb) / 0.92));
-    border-top: 1px solid rgb(255 255 255 / 0.09);
+    background: rgb(var(--void-rgb) / 0.95);
+    border-top: 1px solid rgb(255 255 255 / 0.1);
     box-shadow: 0 -12px 32px -12px rgb(0 0 0 / 0.8);
-    -webkit-backdrop-filter: blur(18px) saturate(1.4);
-    backdrop-filter: blur(18px) saturate(1.4);
-    transition: transform var(--dur-3) var(--ease-out), opacity var(--dur-2) var(--ease-out), visibility 0s;
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    transition: transform 240ms var(--ease-out), opacity var(--dur-2) var(--ease-out), visibility 0s;
   }
 
   .topnav a {
@@ -2272,15 +2312,14 @@ main,
     transition: none;
   }
 
-  body:not(.page-404) .footer { padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom)); }
-
   /* ---- Stage, phone layout --------------------------------------------
      Not full-bleed any more: one grid, no reserved heights (the copy may vary
      by title here). .stage__content dissolves (display: contents) so its
      children can sit on the art:
-       1 intro strip · 2-4 art (16:9) with kicker + title on its scrim ·
+       1 intro strip · 2-4 art (2:1 band) with kicker + title on its scrim ·
        5 pitch · 6 spec list · 7 actions in one row · 8 shelf.
-     At 390x844 Play and the top of the tile rail both land above the fold. */
+     Budgeted so the WHOLE first tile (art, title and genre) sits above the
+     dock at 390x844 (and at 360x740, via the short-phone rules below). */
   .stage {
     display: grid;
     /* main = LED | "Now selected" | count | rest, so the dissolved kicker can
@@ -2305,7 +2344,7 @@ main,
     position: relative;
     inset: auto;
     z-index: 0;
-    min-height: calc(100vw * 9 / 16);
+    min-height: calc(100vw / 2);
   }
 
   .stage__img { object-position: center 38%; }
@@ -2326,12 +2365,11 @@ main,
     background: radial-gradient(110% 38% at 24% 34%, rgb(var(--accent-rgb) / 0.16), rgb(var(--accent-rgb) / 0) 70%);
   }
 
-  .stage__art::after { display: none; }
-
   .stage__intro {
     grid-area: 1 / main;
     margin: 0;
-    padding: 11px 0 10px;
+    padding: 9px 0 9px;
+    white-space: normal;
     font-size: 12px;
     line-height: 16px;
     /* one line at 360px and up: tracking opens up only as width allows */
@@ -2400,7 +2438,7 @@ main,
     overflow: hidden;
     max-width: none;
     min-height: 0;
-    margin: 12px 0 0;
+    margin: 10px 0 0;
     font-size: 14px;
     line-height: 1.5;
   }
@@ -2414,8 +2452,8 @@ main,
     grid-template-columns: minmax(0, 1fr);
     row-gap: 4px;
     width: 100%;
-    margin: 16px 0 0;
-    padding-top: 11px;
+    margin: 14px 0 0;
+    padding-top: 10px;
   }
 
   .stage__meta::before {
@@ -2453,7 +2491,7 @@ main,
     grid-area: 7 / main;
     flex-wrap: nowrap;
     gap: 10px;
-    margin-top: 18px;
+    margin-top: 16px;
   }
 
   .stage__actions .btn--play {
@@ -2482,7 +2520,7 @@ main,
     font-size: 12px;
   }
 
-  .shelf { grid-area: 8 / full; padding-top: 22px; }
+  .shelf { grid-area: 8 / full; padding-top: 16px; }
   .shelf__hint { display: none; }
 
   .shelf__track {
@@ -2491,7 +2529,7 @@ main,
     gap: 12px;
     scroll-snap-type: x mandatory;
     scroll-padding-inline: 13vw;
-    padding: 16px 13vw 28px var(--gutter);
+    padding: 14px 13vw 24px var(--gutter);
   }
 
   .shelf__item { scroll-snap-align: center; }
@@ -2574,19 +2612,29 @@ main,
   from, to { transform: scaleX(1); }
 }
 
+/* phones: the SFX pill shows its state word ("Off" / "On") from 380px up;
+   the bar tightens its tracking and padding to make room for it */
 @media (max-width: 420px) {
-  .topbar { gap: 10px; }
+  .topbar { gap: 8px; }
   .topbar__tools { gap: 6px; }
   .brand { gap: 8px; }
   .brand__name { font-size: 17px; letter-spacing: 0.03em; }
-  .sfx-toggle { padding: 0 12px; }
-  .btn--portfolio { gap: 6px; padding: 0 12px; letter-spacing: 0.04em; }
+  .sfx-toggle { gap: 6px; padding: 0 11px; letter-spacing: 0.1em; }
+  .btn--portfolio { gap: 5px; padding: 0 11px; letter-spacing: 0.04em; }
   .lost__list { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* narrowest phones: the SFX toggle keeps its LED and trades the word for a
-   speaker glyph (the word stays as its accessible name) */
+/* 380-399px: the state word carries the on/off state ("SFX ON" lights in the
+   accent), so the pill drops its LED to keep the bar inside the gutters */
+@media (min-width: 380px) and (max-width: 399px) {
+  .sfx-toggle .led { display: none; }
+}
+
+/* narrowest phones: the SFX toggle keeps its LED and trades the word "SFX"
+   for a speaker glyph (the word stays as its accessible name); below 380px
+   the LED alone carries the on/off state */
 @media (max-width: 379px) {
+  .sfx-toggle__state { display: none; }
   .sfx-toggle > span:not(.led):not(.sfx-toggle__state) {
     position: absolute;
     width: 1px;
