@@ -526,7 +526,7 @@
 /* --------------------------------------------------------------------------
    03  Stage: CRT glass on the art, refresh sweep on selection, title chroma
    Both layers sit on the scrim (top of .stage__art), under the copy, so they
-   never touch text legibility. (.stage__art::after is site.css's frame mark.)
+   never touch text legibility.
    -------------------------------------------------------------------------- */
 .stage__scrim::before,
 .stage__scrim::after {

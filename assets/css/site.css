@@ -919,7 +919,7 @@ main,
   /* Fixed spec-label columns (sized in ch of the 14px value face) so the
      labels never jump horizontally when the selection changes. */
   --meta-fs: 14px;
-  --tok-sep: 16px;
+  --tok-sep: 14px;
   display: grid;
   grid-template-columns: calc(22ch + 38px) calc(26ch + 38px) calc(29ch + 38px) calc(8ch + 38px);
   justify-content: start;
@@ -932,7 +932,7 @@ main,
 .stage__meta-item {
   position: relative;
   min-width: 0;
-  padding: 10px 22px 0 12px;
+  padding: 10px 20px 0 14px;
   border-left: 1px solid var(--line);
 }
 
@@ -1460,7 +1460,7 @@ main,
 .index-table__pitch {
   display: block;
   min-width: 36ch;
-  max-width: 46ch;
+  max-width: 42ch;
   min-height: 3em;
   margin-top: 6px;
   font-size: 13px;
@@ -2033,6 +2033,12 @@ main,
   .shelf__track { padding-top: 14px; padding-bottom: 26px; }
 }
 
+/* ---- Tall screens: the stage has room to spare even with a two-line
+        title, so the hero group gets more air above the shelf ---- */
+@media (min-width: 761px) and (min-height: 1000px) {
+  .stage { --content-pb: clamp(28px, 4.4vh, 56px); }
+}
+
 @media (min-width: 761px) and (max-height: 680px) {
   .stage__meta { display: none; }
 }
@@ -2225,7 +2231,7 @@ main,
   /* Bars are effectively opaque on phones: content scrolling underneath
      never reads through the header or the dock. */
   .topbar::before {
-    background: rgb(var(--void-rgb) / 0.95);
+    background: rgb(var(--void-rgb) / 0.98);
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
   }
@@ -2259,7 +2265,7 @@ main,
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0;
     padding: 0 max(6px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px, env(safe-area-inset-left));
-    background: rgb(var(--void-rgb) / 0.95);
+    background: rgb(var(--void-rgb) / 0.98);
     border-top: 1px solid rgb(255 255 255 / 0.1);
     box-shadow: 0 -12px 32px -12px rgb(0 0 0 / 0.8);
     -webkit-backdrop-filter: blur(16px);
@@ -2574,41 +2580,71 @@ main,
   .lost__path { font-size: 13px; }
 }
 
-/* ---- Dock scroll-spy: the tab of the section crossing the 40% line lights
-        up in the accent (CSS view timelines; elsewhere the dock simply has no
-        "current" state). Each link reads its section's timeline. ---- */
+/* ---- Short phones (e.g. 360x740): a 21:9 art band, 48px actions, a
+        slightly narrower tile and no "Updated" row (it is in the index), so
+        the first tile still clears the dock ---- */
+@media (max-width: 760px) and (max-height: 760px) {
+  :root { --tile-w: 68vw; }
+  .stage__art { min-height: calc(100vw * 9 / 21); }
+  .stage__meta-item:last-child { display: none; }
+  .stage__actions { margin-top: 14px; }
+  .stage__actions .btn--play,
+  .stage__actions .btn--ghost { --btn-h: 48px; }
+  .shelf { padding-top: 12px; }
+  .shelf__track { padding-right: 16vw; }
+}
+
+/* ---- Section scroll-spy (desktop topnav AND phone dock): the link of the
+        section crossing the 40% line is "current" (CSS view timelines; each
+        link reads its section's timeline). Desktop: its number lights in the
+        accent, its label brightens and the underline draws in; the other
+        numbers rest dim. Phone dock: the tab lights in the accent with a bar
+        on the dock's top edge. Without view-timeline support the nav stays
+        static: every number in the accent, no current state. ---- */
 @supports (animation-timeline: view()) and (timeline-scope: --a) {
+  body { timeline-scope: --sec-1, --sec-2, --sec-3, --sec-4; }
+  #library { view-timeline: --sec-1 block; }
+  #index { view-timeline: --sec-2 block; }
+  #studio { view-timeline: --sec-3 block; }
+  #about { view-timeline: --sec-4 block; }
+  #library, #index, #studio, #about { view-timeline-inset: 0px; }
+
+  .topnav a[href="#shelf"] { --sec-tl: --sec-1; }
+  .topnav a[href="#index"] { --sec-tl: --sec-2; }
+  .topnav a[href="#studio"] { --sec-tl: --sec-3; }
+  .topnav a[href="#about"] { --sec-tl: --sec-4; }
+
+  .topnav__num { color: var(--text-3); }
+
+  .topnav a { animation: nav-current linear none; }
+  .topnav a .topnav__num { animation: nav-current-num linear none; }
+  .topnav a::after { animation: nav-current-bar linear none; }
+
+  .topnav a,
+  .topnav a .topnav__num,
+  .topnav a::after {
+    animation-timeline: var(--sec-tl);
+    animation-range: cover 60vh cover calc(100% - 40vh);
+  }
+
+  /* hover/focus still preview any link at full strength */
+  .topnav a:hover .topnav__num,
+  .topnav a:focus-visible .topnav__num { color: var(--accent); }
+
   @media (max-width: 760px) {
-    body { timeline-scope: --dock-1, --dock-2, --dock-3, --dock-4; }
-    #library { view-timeline: --dock-1 block; }
-    #index { view-timeline: --dock-2 block; }
-    #studio { view-timeline: --dock-3 block; }
-    #about { view-timeline: --dock-4 block; }
-    #library, #index, #studio, #about { view-timeline-inset: 0px; }
-
-    .topnav a[href="#shelf"] { --dock-tl: --dock-1; }
-    .topnav a[href="#index"] { --dock-tl: --dock-2; }
-    .topnav a[href="#studio"] { --dock-tl: --dock-3; }
-    .topnav a[href="#about"] { --dock-tl: --dock-4; }
-
-    .topnav a,
-    .topnav a .topnav__num { animation: dock-current linear none; }
-    .topnav a::after { animation: dock-current-bar linear none; }
-
-    .topnav a,
-    .topnav a .topnav__num,
-    .topnav a::after {
-      animation-timeline: var(--dock-tl);
-      animation-range: cover 60vh cover calc(100% - 40vh);
-    }
+    .topnav a { animation-name: nav-current-num; }
   }
 }
 
-@keyframes dock-current {
+@keyframes nav-current {
+  from, to { color: var(--text-1); }
+}
+
+@keyframes nav-current-num {
   from, to { color: var(--accent); }
 }
 
-@keyframes dock-current-bar {
+@keyframes nav-current-bar {
   from, to { transform: scaleX(1); }
 }
 
