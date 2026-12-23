@@ -39,7 +39,6 @@ node tools/record.js star-castle
 
 The recorder runs the live game on a faked clock, plays it with a small script and encodes
 the frames (needs Playwright with Chromium, and ffmpeg). Add `probe` to see what the script
-is doing before encoding. Silk's loop is the exception: it was made from the screenshots in
-its repo.
+is doing before encoding.
 
 Font: [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), SIL OFL 1.1.

@@ -7,8 +7,6 @@
 // result to assets/video/<slug>.mp4. "probe" dumps 8 spread-out frames without encoding, for
 // tuning a script. Needs Playwright with Chromium, and ffmpeg.
 //
-// silk.mp4 is not recorded here: Silk loads assets from a CDN, so its loop was panned from
-// the screenshots in the silk repo (raw_assets/branding).
 const { chromium } = require('playwright');
 const fs = require('fs');
 const os = require('os');
@@ -21,13 +19,14 @@ const WORK = path.join(os.tmpdir(), 'arcade-record');
 
 // slug, crop [w, h, x, y] of the 960x720 page, fit (blurred backdrop) or fill, frame range, colour lift
 const ENCODE = {
-  boxbattle: ['box-battle', [528, 396, 216, 236], 'fill', 0, 88, 'eq=gamma=1.55:saturation=1.3:contrast=1.08'],
+  boxbattle: ['box-battle', [720, 720, 120, 0], 'fit', 0, 144],
   'bubble-trouble': ['deep-dive', [960, 720, 0, 0], 'fill', 46, 98],
-  'star-castle': ['star-castle', [720, 540, 120, 30], 'fill', 0, 144, 'eq=gamma=1.1'],
+  'star-castle': ['tacet', [960, 720, 0, 0], 'fill', 0, 144],
+  silk: ['silk', [720, 540, 120, 90], 'fill', 0, 144, 'eq=gamma=1.25'],
   thunklings: ['thunklings', [720, 540, 120, 90], 'fill', 0, 144, 'eq=gamma=1.15'],
   airborne: ['airborne', [780, 585, 12, 68], 'fill', 0, 144],
   barrack: ['barrack', [960, 720, 0, 0], 'fill', 0, 144],
-  bomberman: ['boiler-king', [720, 720, 120, 0], 'fit', 0, 144, 'eq=gamma=1.1'],
+  'kettle-game': ['kettle-game', [960, 720, 0, 0], 'fill', 0, 144],
   'toy-store-shopping-spree': ['toy-store', [960, 720, 0, 0], 'fill', 0, 144],
 };
 
@@ -71,24 +70,29 @@ const G = {
       if (this.n !== n && t % 1400 > 600) { this.n = n; if (n % 2) await p.mouse.click(this.x, this.y, { button: 'right' }); await p.mouse.click(this.x, this.y); }
     },
   },
-  bomberman: {
-    async start() {}, warm: 200, len: 6,
-    async tick(t) {
-      const plan = [[0,'ArrowUp'],[500,'ArrowUp','x'],[900,'ArrowDown'],[1500,'ArrowRight'],[2300,'ArrowRight','x'],[2600,'ArrowLeft'],[3300,'ArrowDown'],[3700,null],[4400,'ArrowRight'],[5000,'ArrowUp','x'],[5500,'ArrowDown'],[6100,'ArrowLeft'],[6600,null]];
-      const cur = [...plan].reverse().find(s => t >= s[0]); await only(...(cur[1] ? [cur[1]] : []));
-      if (cur[2] && this.b !== cur[0]) { this.b = cur[0]; await p.keyboard.press(cur[2]); }
+  'kettle-game': {
+    async start() { await p.mouse.click(480, 360); await step(400); }, warm: 200, len: 6,
+    async tick(t) { // walk over to the king, blow, and go again beside the last take
+      const c = t % 3400;
+      await only(...(c < 900 ? ['ArrowRight'] : c < 1300 ? ['ArrowUp'] : c < 1700 ? ['ArrowRight'] : []));
+      const n = Math.floor(t / 3400); if (c > 1800 && this.n !== n) { this.n = n; await p.keyboard.press('x'); }
+    },
+  },
+  silk: {
+    gpu: true, // too heavy for the software renderer; 'metal' is macOS
+    async start() { await tap('Enter'); await step(1500); }, warm: 6000, len: 6,
+    async tick(t) { // hold a wall while the thread tightens, let go, take the other wall
+      const c = Math.floor(t / 1500) % 2, h = t % 1500 < 1150;
+      await only(...(h ? [c ? 'ArrowLeft' : 'ArrowRight'] : []));
     },
   },
   boxbattle: {
-    async start() {
-      await p.getByText('PLAY GAME').click(); await step(1500);
-      await p.keyboard.press('Enter'); await step(2500);
-    },
-    warm: 300, len: 16,
-    async tick(t) { // stay lively on the near side of the pit: hop, dash, slash
-      const c = Math.floor(t / 420) % 8;
-      await only(...[['ArrowLeft'],['ArrowLeft','x'],['ArrowRight'],['ArrowRight','x'],['ArrowRight','x'],['ArrowLeft'],['ArrowUp','x'],[]][c]);
-      if (t % 420 < DT) await p.keyboard.press(c % 3 === 0 ? 'c' : c % 3 === 1 ? 'z' : 'x');
+    async start() { await tap('Enter'); await step(1500); await tap('x'); await step(2500); },
+    warm: 1500, len: 6,
+    async tick(t) { // hop between the bells, striking
+      const c = Math.floor(t / 700) % 6;
+      await only([0, 1, 4].includes(c) ? 'ArrowRight' : 'ArrowLeft');
+      const n = Math.floor(t / 233); if (this.n !== n) { this.n = n; await p.keyboard.press(n % 3 < 2 ? 'x' : 'c'); }
     },
   },
   'bubble-trouble': {
@@ -101,19 +105,19 @@ const G = {
     },
   },
   'star-castle': {
-    async start() { await tap('x'); }, warm: 4200, len: 6,
-    async tick(t) {
-      const c = t % 2600;
-      await only(...(c < 260 ? ['ArrowLeft'] : c < 700 ? ['ArrowUp'] : c < 960 ? ['ArrowRight'] : c < 1300 ? ['ArrowRight','ArrowUp'] : []), ...(t % 260 < 130 ? ['x'] : []));
-      if (t % 3000 < DT) await p.keyboard.press('v');
+    async start() { await tap('x'); await step(1500); }, warm: 5000, len: 6,
+    async tick(t) { // circle the castle, opening the wings and letting go
+      const c = Math.floor(t / 700) % 4;
+      await only([['ArrowLeft'], ['ArrowUp'], ['ArrowRight'], ['ArrowDown']][c][0], ...(t % 1800 < 1200 ? ['x'] : []));
     },
   },
   thunklings: {
-    async start() { await tap('Enter'); await step(900); await tap('Space'); await step(900); },
-    warm: 5000, len: 6,
-    async tick(t) {
-      const c = Math.floor(t / 1300) % 6;
-      await only(...([0,1,4].includes(c) ? ['d'] : ['a']), ...(t % 800 > 350 && t % 800 < 620 ? ['w'] : []));
+    async start() { for (let i = 0; i < 20; i++) { await p.waitForTimeout(100); await step(50); } await tap('Enter'); await step(1500); },
+    warm: 3000, len: 6,
+    async tick(t) { // wander, jump, and dive back into the ground
+      const c = Math.floor(t / 1600) % 4;
+      await only(c === 0 || c === 3 ? 'd' : 'a');
+      const n = Math.floor(t / 450); if (this.n !== n) { this.n = n; if (n % 3 !== 2) await p.keyboard.press('w'); }
     },
   },
   'toy-store-shopping-spree': {
@@ -128,7 +132,7 @@ const G = {
 
 (async () => {
   if (!G[game]) throw new Error(`unknown game; one of: ${Object.keys(G).join(', ')}`);
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'] });
+  const b = await chromium.launch({ args: [...(G[game].gpu ? ['--use-angle=metal'] : ['--use-gl=swiftshader','--enable-unsafe-swiftshader']),'--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'] });
   const g = G[game];
   p = await b.newPage({ viewport: { width: 960, height: 720 } });
   await p.clock.install();
